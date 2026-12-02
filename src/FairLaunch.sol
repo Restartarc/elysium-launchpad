@@ -85,6 +85,7 @@ contract FairLaunch is IUnlockCallback {
 
     address public constant BURN = 0x000000000000000000000000000000000000dEaD;
     uint256 private constant BPS = 10_000;
+    uint256 private constant PUSH_GAS = 50_000; // enough for EOAs and smart wallets' receive()
     uint8 private constant ACTION_ADD = 1;
     uint8 private constant ACTION_COLLECT = 2;
 
@@ -414,8 +415,11 @@ contract FairLaunch is IUnlockCallback {
 
     // ================================================================== internal
 
+    /// @dev Push with a gas cap so a recipient that burns gas (or reverts) can't block finalize, claims
+    ///      or fee collection for everyone else; what it doesn't accept waits in pendingHype for
+    ///      withdrawPending(), which forwards all gas.
     function _sendHype(address to, uint256 amount) internal {
-        (bool ok,) = to.call{value: amount}("");
+        (bool ok,) = to.call{value: amount, gas: PUSH_GAS}("");
         if (!ok) {
             pendingHype[to] += amount;
             totalPendingHype += amount;

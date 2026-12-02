@@ -5,3 +5,4 @@ crytic-export/
 medusa-corpus/
 echidna-corpus/
 .env
+.tools/

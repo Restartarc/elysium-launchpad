@@ -10,7 +10,13 @@ These are the on-chain contracts for a fair-launch pad on Elysium. They implemen
 
 The bids are public, not sealed. A single clearing price takes away the reason to snipe, so sealing isn't needed for that. See "Why not sealed" below.
 
-> **Status: compiles, all 17 tests pass, not audited.** Tested with Foundry 1.10.1 against v4-periphery `c6e4754` (October 2026). That's 16 unit and fuzz tests (1,000 fuzz runs) and 4 invariants over 15,360 random calls. Echidna, Medusa and Slither haven't been run yet. Runtime sizes: factory 20.5 KB, launch 10.7 KB, hook 3.7 KB, all under the 24 KB limit.
+> **Status: compiles, all 18 tests pass, Slither triaged, not audited.** Tested with Foundry 1.10.1 against v4-periphery `c6e4754` (October 2026). That's 17 unit and fuzz tests (1,000 fuzz runs) and 4 invariants over 15,360 random calls. Runtime sizes: factory 20.5 KB, launch 10.7 KB, hook 3.7 KB, all under the 24 KB limit.
+>
+> **Slither 0.11.4** reported 38 results.
+> - **Two fixed:**
+>   - HYPE pushes now carry a 50k gas cap. Before, a gas-burning tax recipient made `collectFees()` use about 29M gas, nearly a whole block. A regression test now fails without the cap.
+>   - The hook's constructor rejects a zero owner.
+> - **The rest are by design.** Transfers of our own token revert on failure. `finalize` is `nonReentrant` and `openPool` can only be called by the contract itself. The sale window and ramp are meant to depend on timestamps. The tax table has at most 4 recipients.
 
 ## Contracts
 
@@ -146,7 +152,8 @@ A uniform clearing price removes the sniping incentive without any of that. Wall
 
 ## Known limits and open items
 
-- **Not audited.** Echidna, Medusa and Slither still need to be installed and run.
+- **Not audited.**
+- **Recipients that need more than 50k gas** to receive HYPE (unusual) get it as a pending balance and must call `withdrawPending()`. Tax recipients and the treasury should be EOAs or simple contracts.
 - **Contract size:** the factory embeds the launch's creation code, which embeds the token's. It's 20.5 KB today, so there's about 3.5 KB of headroom before token deployment has to move into its own deployer.
 - **Buyers during the ramp can still create other pools.** They hold tokens and pay the ramp fee. Only sale claimers are locked out until the ramp ends.
 - **Fees go only to the launch's own position.** After the ramp, outside LPs earn their share of fees, and that share doesn't go to the tax table.

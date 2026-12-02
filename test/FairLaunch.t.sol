@@ -238,6 +238,31 @@ contract FairLaunchTest is BaseTest {
         assertEq(l.totalPendingHype(), 0);
     }
 
+    function test_GasBurningRecipientCannotBlockFees() public {
+        GasBurner burner = new GasBurner();
+        FairLaunch.TaxRecipient[] memory t = new FairLaunch.TaxRecipient[](2);
+        t[0] = FairLaunch.TaxRecipient({to: address(burner), bps: 5_000, isTeam: false});
+        t[1] = FairLaunch.TaxRecipient({to: team, bps: 5_000, isTeam: true});
+        vm.prank(dev);
+        FairLaunch l = factory.createLaunch(defaultParams(), t);
+        commitAs(l, alice, 50 ether);
+        endSale(l);
+        l.finalize();
+        endRamp(l);
+
+        address trader = makeAddr("trader");
+        vm.deal(trader, 10 ether);
+        vm.prank(trader);
+        router.buy{value: 10 ether}(l.poolKey());
+
+        uint256 gasBefore = gasleft();
+        (uint256 hypeFees,) = l.collectFees(); // must not revert...
+        assertLt(gasBefore - gasleft(), 1_000_000); // ...and must stay cheap (uncapped, the burner eats ~29M)
+        assertApproxEqAbs(team.balance, hypeFees / 2, 1);
+        assertApproxEqAbs(l.pendingHype(address(burner)), hypeFees / 2, 1);
+        assertEq(l.totalPendingHype(), l.pendingHype(address(burner)));
+    }
+
     function test_DevVesting() public {
         FairLaunch l = createDefault();
         commitAs(l, alice, 5 ether);
@@ -355,5 +380,12 @@ contract FairLaunchTest is BaseTest {
         }
         assertLe(tokensOut, saleSupply);
         assertLe(address(l).balance, 5); // at most 1 wei rounding dust per claimer
+    }
+}
+
+/// @dev Burns every unit of gas it is sent with, to try to make payouts revert.
+contract GasBurner {
+    receive() external payable {
+        while (true) {}
     }
 }

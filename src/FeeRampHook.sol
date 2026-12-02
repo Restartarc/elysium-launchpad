@@ -66,6 +66,7 @@ contract FeeRampHook is IHooks {
     /// @param owner_ may call setFactory exactly once. Passed explicitly because CREATE2 deployers
     ///        (used to mine the hook address) would otherwise be msg.sender.
     constructor(IPoolManager poolManager_, address owner_) {
+        if (owner_ == address(0)) revert NotOwner(); // a zero owner could never set the factory
         poolManager = poolManager_;
         owner = owner_;
         Hooks.validateHookPermissions(IHooks(address(this)), getHookPermissions());
