@@ -1,0 +1,23 @@
+{
+  "fuzzing": {
+    "workers": 8,
+    "testLimit": 200000,
+    "callSequenceLength": 60,
+    "corpusDirectory": "medusa-corpus",
+    "targetContracts": ["SaleMathHarness"],
+    "testing": {
+      "propertyTesting": {
+        "enabled": true,
+        "testPrefixes": ["echidna_"]
+      },
+      "assertionTesting": { "enabled": false }
+    }
+  },
+  "compilation": {
+    "platform": "crytic-compile",
+    "platformConfig": {
+      "target": ".",
+      "args": ["--foundry-compile-all"]
+    }
+  }
+}

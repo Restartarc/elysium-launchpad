@@ -1,0 +1,26 @@
+[profile.default]
+src = "src"
+out = "out"
+libs = ["lib"]
+solc_version = "0.8.26"
+evm_version = "cancun"        # v4 needs transient storage; Elysium (Arbitrum Orbit) runs Uniswap v4, so Cancun opcodes are available
+via_ir = true
+optimizer = true
+optimizer_runs = 200
+bytecode_hash = "none"
+remappings = [
+  "@uniswap/v4-core/=lib/v4-periphery/lib/v4-core/",
+  "@uniswap/v4-periphery/=lib/v4-periphery/",
+  "forge-std/=lib/forge-std/src/",
+]
+
+[fuzz]
+runs = 1000
+
+[invariant]
+runs = 256
+depth = 60
+fail_on_revert = false
+
+[rpc_endpoints]
+elysium = "${ELYSIUM_RPC_URL}"

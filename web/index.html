@@ -1,0 +1,384 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fairness Card</title>
+<style>
+  :root {
+    --bg: #f6f7f9; --surface: #ffffff; --surface-2: #f1f3f6; --border: #e3e6eb;
+    --text: #14171c; --muted: #5d6573; --faint: #8a93a3;
+    --accent: #2f6bd8; --good: #1c8a52; --good-bg: #e6f5ec; --warn: #a86400; --warn-bg: #fdf1dc;
+    --bad: #c23a3a; --bad-bg: #fbe7e7; --info-bg: #e8effc;
+    --seg-sale: #2f6bd8; --seg-lp: #1c8a52; --seg-dev: #d4862a;
+    --radius: 14px; --mono: ui-monospace, SFMono-Regular, Menlo, monospace;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #0e1014; --surface: #161a20; --surface-2: #1d222a; --border: #2a303a;
+      --text: #e8ebf0; --muted: #a2aab8; --faint: #6f7888;
+      --accent: #6b9bff; --good: #4cc488; --good-bg: #15301f; --warn: #e8a64a; --warn-bg: #33270f;
+      --bad: #f07272; --bad-bg: #3a1818; --info-bg: #182640;
+      --seg-sale: #6b9bff; --seg-lp: #4cc488; --seg-dev: #e8a64a;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text);
+    font: 15px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, sans-serif; -webkit-font-smoothing: antialiased; }
+  .wrap { max-width: 880px; margin: 0 auto; padding: 24px 16px 64px; }
+  .bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; margin-bottom: 20px; }
+  .bar .src { color: var(--muted); font-size: 13px; }
+  .seg { display: inline-flex; background: var(--surface-2); border: 1px solid var(--border); border-radius: 10px; padding: 3px; }
+  .seg button { border: 0; background: none; color: var(--muted); font: inherit; font-size: 13px; padding: 5px 12px; border-radius: 7px; cursor: pointer; }
+  .seg button[aria-pressed="true"] { background: var(--surface); color: var(--text); box-shadow: 0 1px 2px rgb(0 0 0 / .08); }
+  header.token { display: flex; gap: 14px; align-items: center; margin-bottom: 18px; }
+  .logo { width: 48px; height: 48px; border-radius: 12px; background: var(--info-bg); color: var(--accent);
+    display: grid; place-items: center; font-weight: 700; font-size: 18px; flex: none; }
+  h1 { font-size: 22px; margin: 0; line-height: 1.2; }
+  .sub { color: var(--muted); font-size: 13px; display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+  .pill { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 600; padding: 2px 9px; border-radius: 999px; }
+  .pill.good { background: var(--good-bg); color: var(--good); }
+  .pill.warn { background: var(--warn-bg); color: var(--warn); }
+  .pill.bad { background: var(--bad-bg); color: var(--bad); }
+  .pill.info { background: var(--info-bg); color: var(--accent); }
+  .card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); }
+  .fair { padding: 20px; }
+  .fair-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap; margin-bottom: 14px; }
+  .fair-head h2 { font-size: 16px; margin: 0; }
+  .score { font-size: 13px; color: var(--muted); }
+  .flags { list-style: none; margin: 0 0 18px; padding: 0; display: grid; gap: 8px; }
+  .flags li { display: flex; gap: 10px; align-items: flex-start; padding: 10px 12px; border-radius: 10px; font-size: 14px; }
+  .flags li.good { background: var(--good-bg); } .flags li.warn { background: var(--warn-bg); } .flags li.bad { background: var(--bad-bg); }
+  .flags .dot { width: 8px; height: 8px; border-radius: 50%; margin-top: 7px; flex: none; }
+  .flags li.good .dot { background: var(--good); } .flags li.warn .dot { background: var(--warn); } .flags li.bad .dot { background: var(--bad); }
+  .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  @media (max-width: 640px) { .grid { grid-template-columns: 1fr; } }
+  .tile { background: var(--surface-2); border-radius: 12px; padding: 14px; min-width: 0; }
+  .tile h3 { margin: 0 0 8px; font-size: 12px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: .04em;
+    display: flex; justify-content: space-between; gap: 8px; }
+  .tile h3 .src-tag { text-transform: none; letter-spacing: 0; font-weight: 500; color: var(--faint); }
+  .big { font-size: 26px; font-weight: 650; font-variant-numeric: tabular-nums; line-height: 1.15; }
+  .big small { font-size: 14px; color: var(--muted); font-weight: 500; }
+  .note { font-size: 13px; color: var(--muted); margin-top: 6px; }
+  .split { display: flex; height: 10px; border-radius: 6px; overflow: hidden; margin: 10px 0 8px; gap: 2px; }
+  .split span { display: block; }
+  .legend { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 13px; color: var(--muted); }
+  .legend i { display: inline-block; width: 9px; height: 9px; border-radius: 3px; margin-right: 6px; vertical-align: 0; }
+  .progress { height: 6px; background: var(--border); border-radius: 4px; overflow: hidden; margin: 10px 0 6px; }
+  .progress > span { display: block; height: 100%; background: var(--seg-dev); }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  td { padding: 6px 0; border-top: 1px solid var(--border); vertical-align: middle; }
+  tr:first-child td { border-top: 0; }
+  td.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .addr { font-family: var(--mono); font-size: 13px; }
+  .wide { grid-column: 1 / -1; }
+  svg.ramp { width: 100%; height: 64px; display: block; margin-top: 8px; }
+  .muted { color: var(--muted); }
+  form.live { display: none; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; }
+  form.live.show { display: flex; }
+  form.live input { flex: 1 1 260px; min-width: 0; font: inherit; font-size: 14px; padding: 8px 10px; border-radius: 9px;
+    border: 1px solid var(--border); background: var(--surface); color: var(--text); }
+  form.live button { font: inherit; font-size: 14px; padding: 8px 14px; border-radius: 9px; border: 0; background: var(--accent); color: #fff; cursor: pointer; }
+  .err { color: var(--bad); font-size: 13px; margin-bottom: 12px; }
+  footer { margin-top: 16px; font-size: 12px; color: var(--faint); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="bar">
+    <div class="seg" role="group" aria-label="Data source">
+      <button data-mode="clean" aria-pressed="true">Demo: clean</button>
+      <button data-mode="risky" aria-pressed="false">Demo: risky</button>
+      <button data-mode="live" aria-pressed="false">Live</button>
+    </div>
+    <span class="src" id="src"></span>
+  </div>
+
+  <form class="live" id="liveForm">
+    <input id="launchAddr" placeholder="FairLaunch address (0x…)" spellcheck="false" autocomplete="off">
+    <input id="rpcUrl" placeholder="RPC URL" value="https://rpc.elysium.kinetiq.xyz" spellcheck="false" autocomplete="off">
+    <button type="submit">Load</button>
+  </form>
+  <div class="err" id="err" hidden></div>
+
+  <header class="token">
+    <div class="logo" id="logo">—</div>
+    <div>
+      <h1 id="tokenName">—</h1>
+      <div class="sub"><span id="tokenSym"></span><span id="statePill"></span><span id="launchShort" class="addr"></span></div>
+    </div>
+  </header>
+
+  <section class="card fair" aria-labelledby="fairTitle">
+    <div class="fair-head">
+      <h2 id="fairTitle">Fairness card</h2>
+      <span class="score" id="flagSummary"></span>
+    </div>
+    <ul class="flags" id="flags"></ul>
+
+    <div class="grid">
+      <div class="tile wide">
+        <h3>Supply <span class="src-tag">on-chain</span></h3>
+        <div class="split" id="splitBar"></div>
+        <div class="legend" id="splitLegend"></div>
+      </div>
+
+      <div class="tile">
+        <h3>Dev allocation <span class="src-tag">on-chain</span></h3>
+        <div class="big" id="devPct">—</div>
+        <div class="progress"><span id="devBar" style="width:0"></span></div>
+        <div class="note" id="devNote"></div>
+        <div class="note addr" id="devAddr"></div>
+      </div>
+
+      <div class="tile">
+        <h3>Dev-linked wallets <span class="src-tag">indexer</span></h3>
+        <div class="big" id="linkedPct">—</div>
+        <div class="note" id="linkedNote"></div>
+      </div>
+
+      <div class="tile">
+        <h3>Tax <span class="src-tag">on-chain</span></h3>
+        <div class="big" id="taxPct">—</div>
+        <div class="note">Locked at launch. Paid from LP fees, never from transfers.</div>
+        <table id="taxTable" style="margin-top:10px"></table>
+      </div>
+
+      <div class="tile">
+        <h3>Top-10 holders <span class="src-tag">indexer</span></h3>
+        <div class="big" id="top10">—</div>
+        <div class="note" id="top10Note"></div>
+      </div>
+
+      <div class="tile">
+        <h3>Liquidity <span class="src-tag">on-chain</span></h3>
+        <div class="big" id="lpLocked">—</div>
+        <div class="note" id="lpNote"></div>
+      </div>
+
+      <div class="tile">
+        <h3>Sale <span class="src-tag">on-chain</span></h3>
+        <div class="big" id="raise">—</div>
+        <div class="note" id="saleNote"></div>
+      </div>
+
+      <div class="tile wide">
+        <h3>Swap fee after open <span class="src-tag">on-chain</span></h3>
+        <div class="big" id="feeNow">—</div>
+        <svg class="ramp" id="rampSvg" viewBox="0 0 300 64" preserveAspectRatio="none" aria-hidden="true"></svg>
+        <div class="note" id="rampNote"></div>
+      </div>
+    </div>
+  </section>
+  <footer>Fields marked "indexer" come from the off-chain funding-graph indexer. The demos fill them with sample values; in live mode they stay empty until the indexer is connected.</footer>
+</div>
+
+<script type="module">
+const $ = (id) => document.getElementById(id);
+const pct = (bps, d = 1) => (bps / 100).toFixed(d).replace(/\.0+$/, "") + "%";
+const feePct = (pips) => (pips / 10_000).toFixed(2).replace(/\.?0+$/, "") + "%";
+const short = (a) => a ? a.slice(0, 6) + "…" + a.slice(-4) : "";
+const BURN = "0x000000000000000000000000000000000000dead";
+const STATES = ["Sale", "Live", "Failed"];
+let clockOffset = 0; // live mode: chain time minus browser time, so ramp and vesting follow the chain
+const now = () => Math.floor(Date.now() / 1000) + clockOffset;
+
+// ---------------------------------------------------------------- demo data
+const base = {
+  launch: "0x7a3c0000000000000000000000000000000091fe",
+  name: "Fair Token", symbol: "FAIR", state: 1, totalSupply: 1e9,
+  card: { dev: "0x51d2000000000000000000000000000000004b2a", devShareBps: 1000, saleShareBps: 5000, lpShareOfSupplyBps: 4000,
+          raiseToPoolBps: 8000, teamTaxBps: 0, floorFee: 10000, startFee: 300000, rampDuration: 60, devCliff: 86400, devVesting: 2592000 },
+  tax: [{ to: BURN, bps: 6000, isTeam: false }, { to: "0x9b11000000000000000000000000000000007c03", bps: 4000, isTeam: false, label: "Buyback contract" }],
+  totalCommitted: 182.4, acceptedRaise: 182.4, maxRaise: 0, openTime: now() - 20, devReleasedPct: 0,
+  saleStart: now() - 320, saleEnd: now() - 20,
+  indexer: { devLinkedPct: 0.4, devLinkedWallets: 1, top10Pct: 18.2, top10ClusterPct: 21.5 },
+};
+const DEMOS = {
+  clean: base,
+  risky: { ...base, name: "Moon Dog", symbol: "MDOG",
+    card: { ...base.card, devShareBps: 2000, saleShareBps: 4500, lpShareOfSupplyBps: 3500, raiseToPoolBps: 5000, teamTaxBps: 10000, floorFee: 50000 },
+    tax: [{ to: "0x51d2000000000000000000000000000000004b2a", bps: 10000, isTeam: true }],
+    totalCommitted: 41.0, acceptedRaise: 41.0, openTime: now() - 7200, devReleasedPct: 35,
+    indexer: { devLinkedPct: 14.8, devLinkedWallets: 23, top10Pct: 47.0, top10ClusterPct: 68.3 } },
+};
+
+// ---------------------------------------------------------------- flags (the same rules the UI and indexer apply)
+function flagsFor(d) {
+  const f = [], c = d.card, ix = d.indexer;
+  if (d.state === 2) f.push(["bad", "Sale failed to reach its minimum. Committers can claim full refunds."]);
+  f.push(c.devShareBps > 1000 ? ["warn", `Dev holds ${pct(c.devShareBps)} of supply (over 10%).`]
+                             : ["good", `Dev allocation is ${pct(c.devShareBps)}, vesting publicly.`]);
+  if (c.teamTaxBps > 0) f.push(["warn", `Team receives ${pct(c.teamTaxBps, 0)} of the ${feePct(c.floorFee)} tax.`]);
+  else f.push(["good", "No tax goes to the team."]);
+  if (ix) {
+    if (ix.devLinkedPct >= 5) f.push(["bad", `${ix.devLinkedWallets} wallets funded by the dev hold ${ix.devLinkedPct.toFixed(1)}% of supply.`]);
+    else if (ix.devLinkedPct > 0) f.push(["warn", `${ix.devLinkedWallets} dev-linked wallet${ix.devLinkedWallets > 1 ? "s" : ""} hold${ix.devLinkedWallets > 1 ? "" : "s"} ${ix.devLinkedPct.toFixed(1)}%.`]);
+    else f.push(["good", "No early buyers share funding with the dev."]);
+    if (ix.top10ClusterPct >= 50) f.push(["bad", `Top-10 holder clusters own ${ix.top10ClusterPct.toFixed(0)}% of supply.`]);
+  }
+  if (c.raiseToPoolBps < 7000) f.push(["warn", `Only ${pct(c.raiseToPoolBps, 0)} of the raise went into liquidity.`]);
+  if (d.state === 1) f.push(["good", "Liquidity is locked permanently. There is no removal function."]);
+  const order = { bad: 0, warn: 1, good: 2 };
+  return f.sort((a, b) => order[a[0]] - order[b[0]]);
+}
+
+function feeAt(c, openTime, t) {
+  if (!openTime) return c.startFee;
+  const e = t - openTime;
+  if (e <= 0) return c.startFee;
+  if (e >= c.rampDuration) return c.floorFee;
+  return c.startFee - (c.startFee - c.floorFee) * e / c.rampDuration;
+}
+
+// ---------------------------------------------------------------- render
+function render(d, sourceLabel) {
+  const c = d.card;
+  $("src").textContent = sourceLabel;
+  $("logo").textContent = d.symbol.slice(0, 2);
+  $("tokenName").textContent = d.name;
+  $("tokenSym").textContent = "$" + d.symbol;
+  const sp = { 0: "info", 1: "good", 2: "bad" }[d.state];
+  $("statePill").innerHTML = `<span class="pill ${sp}">${STATES[d.state]}</span>`;
+  $("launchShort").textContent = short(d.launch);
+
+  const flags = flagsFor(d);
+  $("flags").innerHTML = flags.map(([k, t]) => `<li class="${k}"><span class="dot"></span><span>${t}</span></li>`).join("");
+  const nb = flags.filter(f => f[0] === "bad").length, nw = flags.filter(f => f[0] === "warn").length;
+  $("flagSummary").textContent = nb + nw === 0 ? "No flags" : [nb && `${nb} red`, nw && `${nw} amber`].filter(Boolean).join(" · ");
+
+  const segs = [["Sale", c.saleShareBps, "--seg-sale"], ["Liquidity", c.lpShareOfSupplyBps, "--seg-lp"], ["Dev", c.devShareBps, "--seg-dev"]];
+  $("splitBar").innerHTML = segs.map(([, b, v]) => `<span style="flex:${b};background:var(${v})"></span>`).join("");
+  $("splitLegend").innerHTML = segs.map(([n, b, v]) => `<span><i style="background:var(${v})"></i>${n} ${pct(b)}</span>`).join("");
+
+  $("devPct").innerHTML = `${pct(c.devShareBps)} <small>of supply</small>`;
+  const vestStart = d.openTime ? d.openTime + c.rampDuration + c.devCliff : 0;
+  const vestedPct = !vestStart || now() < vestStart ? 0 : Math.min(100, c.devVesting ? (now() - vestStart) / c.devVesting * 100 : 100);
+  $("devBar").style.width = vestedPct + "%";
+  const days = (s) => s >= 86400 ? `${Math.round(s / 86400)}d` : `${Math.round(s / 3600)}h`;
+  $("devNote").textContent = vestStart && now() < vestStart
+    ? `Cliff ends ${new Date(vestStart * 1000).toLocaleDateString()}, then vests over ${days(c.devVesting)}.`
+    : `${vestedPct.toFixed(0)}% vested · ${d.devReleasedPct.toFixed(0)}% released · ${days(c.devVesting)} linear`;
+  $("devAddr").textContent = "Dev wallet " + short(c.dev);
+
+  const ix = d.indexer;
+  $("linkedPct").innerHTML = ix ? `${ix.devLinkedPct.toFixed(1)}% <small>of supply</small>` : "—";
+  $("linkedNote").textContent = ix ? `${ix.devLinkedWallets} wallet${ix.devLinkedWallets === 1 ? "" : "s"} share a funding source with the dev (2 hops).` : "Indexer not connected.";
+
+  $("taxPct").innerHTML = `${feePct(c.floorFee)} <small>per swap</small>`;
+  $("taxTable").innerHTML = d.tax.map(r => {
+    const isBurn = r.to.toLowerCase() === BURN;
+    const badge = r.isTeam ? `<span class="pill warn">Team</span>` : isBurn ? `<span class="pill good">Burn</span>` : `<span class="pill info">${r.label || "Other"}</span>`;
+    return `<tr><td>${badge}</td><td class="addr">${isBurn ? "" : short(r.to)}</td><td class="num">${pct(r.bps, 0)}</td></tr>`;
+  }).join("");
+
+  $("top10").innerHTML = ix ? `${ix.top10ClusterPct.toFixed(1)}% <small>clustered</small>` : "—";
+  $("top10Note").textContent = ix ? `${ix.top10Pct.toFixed(1)}% by raw wallet. Clustering merges wallets with a shared funder.` : "Indexer not connected.";
+
+  $("lpLocked").innerHTML = d.state === 1 ? `Locked <small>forever</small>` : d.state === 2 ? "None" : `Pending`;
+  $("lpNote").textContent = `${pct(c.raiseToPoolBps, 0)} of the raise is paired into the pool at the sale price; the rest goes to the treasury.`;
+
+  $("raise").innerHTML = `${d.acceptedRaise.toLocaleString(undefined, { maximumFractionDigits: 2 })} <small>HYPE</small>`;
+  const price = d.acceptedRaise / (d.totalSupply * c.saleShareBps / 10000);
+  $("saleNote").textContent = d.state === 0
+    ? `Sale open until ${new Date(d.saleEnd * 1000).toLocaleTimeString()}. Everyone pays the same price.`
+    : `Everyone paid the same price: ${price.toPrecision(3)} HYPE per token.` +
+      (d.totalCommitted > d.acceptedRaise ? ` Oversubscribed; ${(d.totalCommitted - d.acceptedRaise).toFixed(2)} HYPE refunded pro rata.` : "");
+
+  drawRamp(d);
+}
+
+function drawRamp(d) {
+  const c = d.card, t = now();
+  const fee = feeAt(c, d.openTime, t);
+  $("feeNow").innerHTML = `${feePct(fee)} <small>now</small>`;
+  const span = c.rampDuration * 1.25, max = c.startFee || 1;
+  const pts = [];
+  for (let i = 0; i <= 50; i++) {
+    const s = span * i / 50, f = feeAt(c, 1, 1 + s);
+    pts.push(`${(i / 50 * 300).toFixed(1)},${(6 + (1 - f / max) * 52).toFixed(1)}`);
+  }
+  const el = d.openTime ? Math.min(Math.max(t - d.openTime, 0), span) : 0;
+  const x = (el / span * 300).toFixed(1), y = (6 + (1 - fee / max) * 52).toFixed(1);
+  $("rampSvg").innerHTML =
+    `<polyline points="${pts.join(" ")}" fill="none" stroke="var(--accent)" stroke-width="2" vector-effect="non-scaling-stroke"/>` +
+    `<circle cx="${x}" cy="${y}" r="4" fill="var(--accent)"/>`;
+  const left = d.openTime ? d.openTime + c.rampDuration - t : c.rampDuration;
+  $("rampNote").textContent = left > 0
+    ? `Starts at ${feePct(c.startFee)} and falls to ${feePct(c.floorFee)} over ${c.rampDuration}s; ${Math.ceil(left)}s left. Early buyers pay the difference to the tax table.`
+    : `Ramp finished: ${feePct(c.startFee)} → ${feePct(c.floorFee)} over ${c.rampDuration}s.`;
+}
+
+// ---------------------------------------------------------------- live mode (viem, read-only)
+const ABI = [
+  "function fairnessCard() view returns (address,uint256,uint256,uint256,uint256,uint256,uint24,uint24,uint32,uint32,uint32)",
+  "function taxRecipients() view returns ((address to,uint16 bps,bool isTeam)[])",
+  "function state() view returns (uint8)",
+  "function totalCommitted() view returns (uint256)",
+  "function acceptedRaise() view returns (uint256)",
+  "function openTime() view returns (uint64)",
+  "function devReleased() view returns (uint256)",
+  "function token() view returns (address)",
+  "function config() view returns ((address dev,address treasury,uint64 saleStart,uint64 saleEnd,uint128 minRaise,uint128 maxRaise,uint256 saleSupply,uint256 lpReserve,uint256 devAllocation,uint16 lpShareBps,uint32 rampDuration,uint24 startFee,uint24 floorFee,int24 tickSpacing,uint32 devCliff,uint32 devVesting))",
+];
+const TOKEN_ABI = ["function name() view returns (string)", "function symbol() view returns (string)", "function totalSupply() view returns (uint256)"];
+
+async function loadLive(addr, rpc) {
+  const { createPublicClient, http, parseAbi, formatEther } = await import("https://esm.sh/viem@2.21.54");
+  const client = createPublicClient({ transport: http(rpc) });
+  const abi = parseAbi(ABI), tabi = parseAbi(TOKEN_ABI);
+  const r = (functionName) => client.readContract({ address: addr, abi, functionName });
+  const [card, tax, state, total, accepted, openTime, devReleased, token, cfg] = await Promise.all(
+    ["fairnessCard", "taxRecipients", "state", "totalCommitted", "acceptedRaise", "openTime", "devReleased", "token", "config"].map(r));
+  const t = (functionName) => client.readContract({ address: token, abi: tabi, functionName });
+  const [name, symbol, supply] = await Promise.all(["name", "symbol", "totalSupply"].map(t));
+  const block = await client.getBlock();
+  clockOffset = Number(block.timestamp) - Math.floor(Date.now() / 1000);
+  return {
+    launch: addr, name, symbol, state: Number(state), totalSupply: Number(formatEther(supply)),
+    card: { dev: card[0], devShareBps: Number(card[1]), saleShareBps: Number(card[2]), lpShareOfSupplyBps: Number(card[3]),
+            raiseToPoolBps: Number(card[4]), teamTaxBps: Number(card[5]), floorFee: card[6], startFee: card[7],
+            rampDuration: card[8], devCliff: card[9], devVesting: card[10] },
+    tax: tax.map(x => ({ to: x.to, bps: x.bps, isTeam: x.isTeam })),
+    totalCommitted: Number(formatEther(total)), acceptedRaise: Number(formatEther(accepted)),
+    openTime: Number(openTime), saleStart: Number(cfg.saleStart), saleEnd: Number(cfg.saleEnd),
+    devReleasedPct: cfg.devAllocation > 0n ? Number(devReleased * 10000n / cfg.devAllocation) / 100 : 0,
+    indexer: null, // connect the funding-graph indexer here
+  };
+}
+
+// ---------------------------------------------------------------- wiring
+let current = null, timer = null;
+function show(d, label) { current = d; render(d, label); }
+function setMode(mode) {
+  document.querySelectorAll(".seg button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.mode === mode)));
+  $("liveForm").classList.toggle("show", mode === "live");
+  $("err").hidden = true;
+  if (mode !== "live") {
+    clockOffset = 0;
+    const d = structuredClone(DEMOS[mode]);
+    if (mode === "clean") { d.openTime = now() - 20; d.saleEnd = now() - 20; }
+    show(d, "Demo data");
+  }
+}
+document.querySelectorAll(".seg button").forEach(b => b.addEventListener("click", () => setMode(b.dataset.mode)));
+$("liveForm").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const addr = $("launchAddr").value.trim(), rpc = $("rpcUrl").value.trim();
+  $("err").hidden = true;
+  if (!/^0x[0-9a-fA-F]{40}$/.test(addr)) { $("err").textContent = "Enter a FairLaunch contract address."; $("err").hidden = false; return; }
+  try { show(await loadLive(addr, rpc), "Live · " + new URL(rpc).host); }
+  catch (err) { $("err").textContent = "Couldn't read that contract: " + (err.shortMessage || err.message); $("err").hidden = false; }
+});
+
+const params = new URLSearchParams(location.search);
+if (params.get("launch")) {
+  setMode("live");
+  $("launchAddr").value = params.get("launch");
+  if (params.get("rpc")) $("rpcUrl").value = params.get("rpc");
+  $("liveForm").requestSubmit();
+} else setMode("clean");
+timer = setInterval(() => current && drawRamp(current), 1000);
+</script>
+</body>
+</html>
