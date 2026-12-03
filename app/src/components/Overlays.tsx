@@ -28,7 +28,7 @@ export function Modal({ open, onClose, title, children }: { open: boolean; onClo
     <div className="fixed inset-0 z-[90] flex items-end justify-center sm:items-start sm:pt-[12vh]" role="dialog" aria-modal="true" aria-label={title}>
       <div className="fade absolute inset-0 bg-black/60 backdrop-blur-sm" onClick={onClose} />
       <div ref={box} className="pb-safe relative w-full max-w-[440px] animate-[sheet_.32s_var(--ease-out-quart)] sm:animate-[pop_.18s_var(--ease-out-quart)]">
-        <Frame className="rounded-t-2xl bg-[#0b0c0e] sm:rounded-none">{children}</Frame>
+        <Frame className="rounded-t-2xl bg-[#14110e] sm:rounded-none">{children}</Frame>
       </div>
     </div>,
     document.body,

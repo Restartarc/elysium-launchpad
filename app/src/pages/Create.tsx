@@ -187,7 +187,7 @@ export default function Create() {
         </div>
 
         <aside className="space-y-4 lg:sticky lg:top-8 lg:self-start">
-          <Frame className="bg-[#0a0b0d]/90">
+          <Frame className="bg-[#120f0c]/90">
             <div className="border-b border-line px-5 py-3.5"><span className="label">Preview</span></div>
             <div className="p-5">
               <div className="flex items-center gap-3">
