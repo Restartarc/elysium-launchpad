@@ -91,7 +91,7 @@ export function SearchPalette({ open, onClose }: { open: boolean; onClose: () =>
     const s = q.trim().toLowerCase();
     return launches.filter((l) => !s || l.name.toLowerCase().includes(s) || l.symbol.toLowerCase().includes(s) || l.token.toLowerCase().includes(s) || l.id.toLowerCase().includes(s)).slice(0, 8);
   }, [q, launches]);
-  const go = (id: string) => { onClose(); nav(`/t/${id}`); };
+  const go = (id: string) => { onClose(); nav(`/app/t/${id}`); };
   return (
     <Modal open={open} onClose={onClose} title="Search launches">
       <div className="flex items-center gap-3 border-b border-line px-4">

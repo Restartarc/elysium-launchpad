@@ -53,11 +53,11 @@ export default function Claims() {
         {!address ? (
           <Empty icon={<Wallet className="size-6" />} title="Connect a wallet to see your commitments" action={<button onClick={openPicker} className="btn-brand press h-11 rounded-full px-5 text-[14px] font-medium">Connect wallet</button>} />
         ) : sample ? (
-          <Empty icon={<Ticket className="size-6" />} title="No Par sales on this network yet" body="Sample coins can't be committed to, so there's nothing to claim. Your claims appear here once Par is live." action={<Link to="/" className="press inline-flex items-center gap-1.5 text-[14px] text-fg hover:underline">Browse launches <ArrowRight className="size-4" /></Link>} />
+          <Empty icon={<Ticket className="size-6" />} title="No Par sales on this network yet" body="Sample coins can't be committed to, so there's nothing to claim. Your claims appear here once Par is live." action={<Link to="/app" className="press inline-flex items-center gap-1.5 text-[14px] text-fg hover:underline">Browse launches <ArrowRight className="size-4" /></Link>} />
         ) : rows === null ? (
           <div className="space-y-3">{[0, 1].map((i) => <div key={i} className="skeleton h-20 rounded" />)}</div>
         ) : rows.length === 0 ? (
-          <Empty icon={<Ticket className="size-6" />} title="You haven't committed to any sale" body="Sales in progress are under Sale ending on the Launches page." action={<Link to="/" className="press inline-flex items-center gap-1.5 text-[14px] text-fg hover:underline">Browse launches <ArrowRight className="size-4" /></Link>} />
+          <Empty icon={<Ticket className="size-6" />} title="You haven't committed to any sale" body="Sales in progress are under Sale ending on the Launches page." action={<Link to="/app" className="press inline-flex items-center gap-1.5 text-[14px] text-fg hover:underline">Browse launches <ArrowRight className="size-4" /></Link>} />
         ) : (
           <Frame className="bg-bg/60">
             <ul className="divide-y divide-line">
@@ -70,7 +70,7 @@ export default function Claims() {
                 const refund = l.state === "failed" ? committed : l.state === "live" && l.accepted < l.committed ? committed * (1 - l.accepted / l.committed) : 0;
                 return (
                   <li key={l.id} style={{ "--i": i } as React.CSSProperties} className="rise flex flex-wrap items-center gap-4 p-4 sm:p-5">
-                    <Link to={`/t/${l.id}`} className="flex min-w-0 flex-1 items-center gap-3"><TokenAvatar l={l} size={44} now={now} /><span className="min-w-0"><span className="block truncate text-[16px]">{l.name}</span><span className="text-[13px] text-muted-2">{hype(committed)} committed</span></span></Link>
+                    <Link to={`/app/t/${l.id}`} className="flex min-w-0 flex-1 items-center gap-3"><TokenAvatar l={l} size={44} now={now} /><span className="min-w-0"><span className="block truncate text-[16px]">{l.name}</span><span className="text-[13px] text-muted-2">{hype(committed)} committed</span></span></Link>
                     <div className="text-right text-[13.5px]">
                       {claimed ? <span className="inline-flex items-center gap-1.5 text-positive"><Check className="size-4" />Claimed</span>
                         : l.state === "failed" ? <span className="text-negative">Refund {hype(refund)}</span>

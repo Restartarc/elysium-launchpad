@@ -96,7 +96,7 @@ export default function Create() {
       };
       const { launch } = await tx.createLaunch(client, params, resolvedTax.map((r) => ({ to: r.to as Address, bps: r.bps, isTeam: r.isTeam })), uri);
       await refresh();
-      nav(`/t/${launch}`);
+      nav(`/app/t/${launch}`);
     } catch (e) { setErr(tx.errorMessage(e)); }
     finally { setBusy(false); }
   }

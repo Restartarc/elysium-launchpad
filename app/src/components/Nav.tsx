@@ -9,13 +9,13 @@ import { Tooltip } from "./Tooltip";
 import { short } from "../lib/format";
 
 export const NAV = [
-  { to: "/launch", label: "Launch", tip: "Launch a token", icon: Plus },
-  { to: "/", label: "Launches", tip: "All launches", icon: Rocket },
-  { to: "/claims", label: "Claims", tip: "Your commitments and claims", icon: Ticket },
-  { to: "/guide", label: "Guide", tip: "How Par works", icon: BookOpen },
+  { to: "/app/launch", label: "Launch", tip: "Launch a token", icon: Plus },
+  { to: "/app", label: "Launches", tip: "All launches", icon: Rocket },
+  { to: "/app/claims", label: "Claims", tip: "Your commitments and claims", icon: Ticket },
+  { to: "/app/guide", label: "Guide", tip: "How Par works", icon: BookOpen },
 ] as const;
 
-const isActive = (to: string, path: string) => (to === "/" ? path === "/" || path.startsWith("/t/") : path.startsWith(to));
+const isActive = (to: string, path: string) => (to === "/app" ? path === "/app" || path.startsWith("/app/t/") : path.startsWith(to));
 
 /** Desktop: a floating rail on the left, framed with junctions, active item marked by a sliding bar. */
 export function Rail({ onSearch }: { onSearch: () => void }) {
@@ -33,7 +33,7 @@ export function Rail({ onSearch }: { onSearch: () => void }) {
   return (
     <aside className="fixed inset-y-0 left-0 z-40 hidden w-[92px] flex-col items-center justify-between py-5 md:flex">
       <Frame as="nav" className="flex flex-col items-center bg-bg/70 backdrop-blur-md">
-        <Tooltip content="Par home" side="right">
+        <Tooltip content="About Par" side="right">
           <NavLink to="/" className="grid size-[62px] place-items-center border-b border-line" aria-label="Par home"><ParMark size={30} /></NavLink>
         </Tooltip>
         <div className="relative flex flex-col items-center gap-1 p-2">
@@ -71,7 +71,7 @@ export function MobileTop({ onSearch }: { onSearch: () => void }) {
   return (
     <header className="pt-safe sticky top-0 z-40 border-b border-line bg-bg/80 backdrop-blur-md md:hidden">
       <div className="flex h-14 items-center justify-between px-4">
-        <NavLink to="/" className="flex items-center gap-2" aria-label="Par home"><ParMark size={26} /><span className="text-[16px] font-semibold tracking-[-0.02em]">Par</span></NavLink>
+        <NavLink to="/" className="flex items-center gap-2" aria-label="About Par"><ParMark size={26} /><span className="text-[16px] font-semibold tracking-[-0.02em]">Par</span></NavLink>
         <div className="flex items-center gap-2">
           <button onClick={onSearch} className="press grid size-10 place-items-center rounded-full text-muted hover:text-fg" aria-label="Search"><Search className="size-[18px]" /></button>
           <button onClick={openPicker} className="press flex h-9 items-center gap-2 rounded-full bg-fg px-3.5 text-[13px] font-medium text-bg">

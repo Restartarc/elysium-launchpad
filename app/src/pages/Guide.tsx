@@ -4,7 +4,7 @@ import { Link } from "react-router-dom";
 import { Frame, Headline, Joint } from "../components/Frame";
 import { EqualPrice, LinkedWallets, RampDown } from "../components/icons";
 
-const STEPS: { title: string; icon: ReactNode; body: string; chain: string }[] = [
+export const STEPS: { title: string; icon: ReactNode; body: string; chain: string }[] = [
   { title: "Commit during the window", icon: <EqualPrice />, body: "Anyone sends HYPE to the launch contract while the sale is open, whether it runs 5 minutes or a day. Arriving first gets you nothing: everyone settles at one price when the window closes.", chain: "Public: who committed and how much. That's the point: the dev's own wallets are visible too." },
   { title: "One clearing price", icon: <EqualPrice />, body: "At close, the price is the raise divided by the tokens for sale. If there's a cap and the sale goes over it, everyone is filled pro rata and refunded the rest. Below the minimum, everyone gets a full refund and the supply is burned.", chain: "One finalize transaction that anyone can send. If the pool can't open, it falls back to refunds rather than locking funds." },
   { title: "The pool opens behind a fee ramp", icon: <RampDown />, body: "Finalize opens a Uniswap v4 pool at exactly the clearing price. Par's hook starts the swap fee high, 30% by default, and lowers it to the tax rate over a few minutes, so buying the first block after open costs more than it earns.", chain: "Public: the pool, its hook, and the fee at every block." },
@@ -43,8 +43,8 @@ export default function Guide() {
       </Frame>
 
       <div className="mt-10 flex flex-wrap items-center gap-3">
-        <Link to="/launch" className="btn-brand press inline-flex h-11 items-center gap-2 rounded-full px-5 text-[14px] font-medium">Launch a token <ArrowRight className="size-4" /></Link>
-        <Link to="/" className="press inline-flex h-11 items-center rounded-full border border-line-strong px-5 text-[14px] text-muted hover:text-fg">Browse launches</Link>
+        <Link to="/app/launch" className="btn-brand press inline-flex h-11 items-center gap-2 rounded-full px-5 text-[14px] font-medium">Launch a token <ArrowRight className="size-4" /></Link>
+        <Link to="/app" className="press inline-flex h-11 items-center rounded-full border border-line-strong px-5 text-[14px] text-muted hover:text-fg">Browse launches</Link>
         <span className="inline-flex items-center gap-1.5 text-[13px] text-muted-2"><ChefHat className="size-4" />Creators: settings are final once you launch.</span>
       </div>
     </div>

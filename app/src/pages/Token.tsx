@@ -52,7 +52,7 @@ export default function Token() {
 }
 
 function BackLink() {
-  return <Link to="/" className="press inline-flex items-center gap-1.5 text-[14px] text-muted hover:text-fg"><ArrowLeft className="size-4" />Launches</Link>;
+  return <Link to="/app" className="press inline-flex items-center gap-1.5 text-[14px] text-muted hover:text-fg"><ArrowLeft className="size-4" />Launches</Link>;
 }
 
 function CopyButton({ value, label }: { value: string; label: string }) {

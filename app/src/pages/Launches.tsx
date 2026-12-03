@@ -46,14 +46,14 @@ export function Launches() {
         <div className="min-w-0">
           <h1 className="text-[40px] font-normal leading-none tracking-[-0.04em] sm:text-[56px]">Launches</h1>
           <p className="mt-4 max-w-[640px] text-[15px] leading-relaxed text-muted">
-            Fair launches on Elysium. Every buyer pays one clearing price, the pool opens behind a fee ramp, and the dev's wallets stay in view. <Link to="/guide" className="text-fg underline-offset-4 hover:underline">How it works</Link>
+            Fair launches on Elysium. Every buyer pays one clearing price, the pool opens behind a fee ramp, and the dev's wallets stay in view. <Link to="/app/guide" className="text-fg underline-offset-4 hover:underline">How it works</Link>
           </p>
           <div className="mt-3 flex flex-wrap items-center gap-x-5 gap-y-1 font-mono text-[12px] text-muted-2">
             <span className="inline-flex items-center gap-1.5"><Rocket className="size-3.5" />{launches.length} launched</span>
             <span className="inline-flex items-center gap-1.5"><Users className="size-3.5" />{num(weekCommitters, 1)} committed this week</span>
           </div>
         </div>
-        <Link to="/launch" className="btn-brand press hidden h-11 shrink-0 items-center gap-2 rounded-full px-5 text-[14px] font-medium sm:inline-flex"><Rocket className="size-4" />Launch a token</Link>
+        <Link to="/app/launch" className="btn-brand press hidden h-11 shrink-0 items-center gap-2 rounded-full px-5 text-[14px] font-medium sm:inline-flex"><Rocket className="size-4" />Launch a token</Link>
       </header>
 
       {sample && (
@@ -77,7 +77,7 @@ export function Launches() {
       </div>
 
       {loading ? <ListSkeleton /> : rows.length === 0 ? (
-        <p className="fade py-16 text-center text-[15px] text-muted">{sort === "ending" ? "No sales are open right now." : "No launches yet."} <Link to="/launch" className="text-fg underline-offset-4 hover:underline">Launch one</Link></p>
+        <p className="fade py-16 text-center text-[15px] text-muted">{sort === "ending" ? "No sales are open right now." : "No launches yet."} <Link to="/app/launch" className="text-fg underline-offset-4 hover:underline">Launch one</Link></p>
       ) : view === "list" ? (
         <TokenTable key={sort} rows={rows} now={now} />
       ) : (
@@ -109,7 +109,7 @@ function Trending({ items, now }: { items: Launch[]; now: number }) {
         {items.map((l, i) => {
           const st = stateAt(l, now);
           return (
-            <Link key={l.id} to={`/t/${l.id}`} className="lift group w-[168px] shrink-0 snap-start sm:w-[204px]">
+            <Link key={l.id} to={`/app/t/${l.id}`} className="lift group w-[168px] shrink-0 snap-start sm:w-[204px]">
               <div className="relative aspect-square">
                 <Joint x="left" y="top" arms={["down", "right"]} /><Joint x="right" y="top" arms={["down", "left"]} />
                 <Joint x="left" y="bottom" arms={["up", "right"]} /><Joint x="right" y="bottom" arms={["up", "left"]} />
@@ -160,7 +160,7 @@ function TokenTable({ rows, now }: { rows: Launch[]; now: number }) {
       {rows.map((l, i) => {
         const st = stateAt(l, now);
         return (
-          <Link role="row" key={l.id} to={`/t/${l.id}`} style={{ "--i": Math.min(i, 12) } as React.CSSProperties}
+          <Link role="row" key={l.id} to={`/app/t/${l.id}`} style={{ "--i": Math.min(i, 12) } as React.CSSProperties}
             className="rise group grid grid-cols-[minmax(0,1fr)_auto] items-center gap-4 border-b border-line px-3 py-3.5 transition-colors hover:bg-surface md:grid-cols-[minmax(0,1fr)_110px_140px_120px]">
             <div role="cell" className="flex min-w-0 items-center gap-4">
               <TokenAvatar l={l} now={now} />
@@ -209,7 +209,7 @@ function TokenGrid({ rows, now }: { rows: Launch[]; now: number }) {
       {rows.map((l, i) => {
         const st = stateAt(l, now);
         return (
-          <Link key={l.id} to={`/t/${l.id}`} style={{ "--i": Math.min(i, 12) } as React.CSSProperties} className="rise lift block">
+          <Link key={l.id} to={`/app/t/${l.id}`} style={{ "--i": Math.min(i, 12) } as React.CSSProperties} className="rise lift block">
             <Frame className="h-full bg-bg/60 p-4 transition-colors hover:bg-surface">
               <div className="flex items-start gap-3">
                 <TokenAvatar l={l} size={52} now={now} />

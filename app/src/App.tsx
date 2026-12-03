@@ -13,6 +13,7 @@ const Create = lazy(() => import("./pages/Create"));
 const Claims = lazy(() => import("./pages/Claims"));
 const Guide = lazy(() => import("./pages/Guide"));
 const NotFound = lazy(() => import("./pages/NotFound"));
+const Landing = lazy(() => import("./pages/Landing"));
 
 function ScrollTop() {
   const { pathname } = useLocation();
@@ -31,6 +32,23 @@ function Shell() {
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   }, []);
+  // the marketing site at "/" has its own top bar and no app chrome
+  if (!pathname.startsWith("/app")) {
+    return (
+      <>
+        <Wave />
+        <ScrollTop />
+        <ErrorBoundary resetKey={pathname}>
+          <Suspense fallback={<div className="min-h-svh" />}>
+            <Routes>
+              <Route path="/" element={<Landing />} />
+              <Route path="*" element={<main className="relative z-[1]"><NotFound /></main>} />
+            </Routes>
+          </Suspense>
+        </ErrorBoundary>
+      </>
+    );
+  }
   return (
     <>
       <Wave />
@@ -41,11 +59,11 @@ function Shell() {
         <ErrorBoundary resetKey={pathname}>
         <Suspense fallback={<div className="mx-auto max-w-[1180px] px-8 pt-16"><div className="skeleton h-12 w-64 rounded" /></div>}>
           <Routes>
-            <Route path="/" element={<Launches />} />
-            <Route path="/t/:id" element={<Token />} />
-            <Route path="/launch" element={<Create />} />
-            <Route path="/claims" element={<Claims />} />
-            <Route path="/guide" element={<Guide />} />
+            <Route path="/app" element={<Launches />} />
+            <Route path="/app/t/:id" element={<Token />} />
+            <Route path="/app/launch" element={<Create />} />
+            <Route path="/app/claims" element={<Claims />} />
+            <Route path="/app/guide" element={<Guide />} />
             <Route path="*" element={<NotFound />} />
           </Routes>
         </Suspense>

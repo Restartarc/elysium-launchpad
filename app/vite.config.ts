@@ -30,7 +30,7 @@ export default defineConfig({
         background_color: "#050506",
         display: "standalone",
         orientation: "portrait",
-        start_url: "/",
+        start_url: "/app",
         scope: "/",
         categories: ["finance"],
         icons: [
@@ -39,8 +39,8 @@ export default defineConfig({
           { src: "/pwa-maskable-512.png", sizes: "512x512", type: "image/png", purpose: "maskable" },
         ],
         shortcuts: [
-          { name: "Launch a token", url: "/launch", icons: [{ src: "/pwa-192.png", sizes: "192x192" }] },
-          { name: "Claims", url: "/claims", icons: [{ src: "/pwa-192.png", sizes: "192x192" }] },
+          { name: "Launch a token", url: "/app/launch", icons: [{ src: "/pwa-192.png", sizes: "192x192" }] },
+          { name: "Claims", url: "/app/claims", icons: [{ src: "/pwa-192.png", sizes: "192x192" }] },
         ],
       },
       workbox: {

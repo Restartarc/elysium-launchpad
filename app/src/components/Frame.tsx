@@ -1,10 +1,10 @@
 import type { ReactNode } from "react";
 
 /** A junction: 1px point where borders meet, with 7px arms along them. */
-export function Joint({ x, y, arms = ["up", "down", "left", "right"] }: { x: "left" | "right"; y: "top" | "bottom"; arms?: ("up" | "down" | "left" | "right")[] }) {
+export function Joint({ x, y, arms = ["up", "down", "left", "right"], className = "" }: { x: "left" | "right"; y: "top" | "bottom"; arms?: ("up" | "down" | "left" | "right")[]; className?: string }) {
   const style: React.CSSProperties = { [x]: -1, [y]: -1 };
   return (
-    <span aria-hidden="true" className="joint" style={style}>
+    <span aria-hidden="true" className={`joint ${className}`} style={style}>
       {arms.map((a) => <i key={a} className={a} />)}
     </span>
   );
