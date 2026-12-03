@@ -28,8 +28,10 @@ contract LocalScenario is Script {
 
     function deploy() external {
         address dev = vm.addr(DEV_PK);
+        // POOL_MANAGER set (e.g. on an anvil fork of Elysium mainnet) = use the real Uniswap v4 PoolManager
+        address pmEnv = vm.envOr("POOL_MANAGER", address(0));
         vm.startBroadcast(DEV_PK);
-        PoolManager manager = new PoolManager(dev);
+        PoolManager manager = pmEnv != address(0) ? PoolManager(pmEnv) : new PoolManager(dev);
         uint160 flags = uint160(Hooks.BEFORE_INITIALIZE_FLAG | Hooks.BEFORE_ADD_LIQUIDITY_FLAG | Hooks.BEFORE_SWAP_FLAG);
         (, bytes32 salt) =
             HookMiner.find(CREATE2_DEPLOYER, flags, type(FeeRampHook).creationCode, abi.encode(manager, dev));

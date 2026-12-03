@@ -90,3 +90,13 @@ class FlagTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class CommitShareTest(unittest.TestCase):
+    def test_dev_and_linked_commit_share(self):
+        from fairidx.analyze import commit_share
+        commits = {"0xs1": 8, "0xs2": 8, DEV: 4, "0xh1": 20, "0xh2": 20}
+        s = commit_share(commits, DEV, {"0xs1", "0xs2"})
+        self.assertEqual(s["committers"], 5)
+        self.assertEqual(s["devLinkedCommitters"], 3)
+        self.assertAlmostEqual(s["devLinkedCommitPct"], 100 * 20 / 60, places=3)

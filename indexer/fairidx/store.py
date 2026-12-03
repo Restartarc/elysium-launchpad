@@ -11,6 +11,7 @@ create table if not exists balances (token text, holder text, balance text, prim
 create table if not exists transfers (token text, frm text, too text, amount text, block integer, tx text, log_index integer,
   primary key (tx, log_index));
 create table if not exists funding (address text primary key, funder text, via text, block integer);
+create table if not exists commits (launch text, buyer text, amount text, tx text, log_index integer, primary key (tx, log_index));
 create table if not exists summaries (launch text primary key, json text, block integer);
 create table if not exists cursor (name text primary key, block integer);
 """
@@ -58,6 +59,17 @@ class Store:
             "select frm, too, amount, block, tx from transfers where token=? order by block, log_index", (token,)
         ).fetchall()
         return [{"from": f, "to": t, "amount": int(a), "block": b, "tx": x} for f, t, a, b, x in rows]
+
+    def add_commit(self, launch, buyer, amount: int, tx, log_index):
+        with self.lock, self.db:
+            self.db.execute("insert or ignore into commits values (?,?,?,?,?)", (launch, buyer, str(amount), tx, log_index))
+
+    def commits(self, launch) -> dict:
+        """buyer -> total committed (wei)"""
+        out: dict = {}
+        for b, a in self.db.execute("select buyer, amount from commits where launch=?", (launch,)).fetchall():
+            out[b] = out.get(b, 0) + int(a)
+        return out
 
     def funding(self) -> dict:
         return {a: f for a, f in self.db.execute("select address, funder from funding").fetchall()}

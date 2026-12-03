@@ -6,6 +6,7 @@ import {PoolId, PoolIdLibrary} from "@uniswap/v4-core/src/types/PoolId.sol";
 import {StateLibrary} from "@uniswap/v4-core/src/libraries/StateLibrary.sol";
 import {TickMath} from "@uniswap/v4-core/src/libraries/TickMath.sol";
 
+import {Vm} from "forge-std/Vm.sol";
 import {BaseTest} from "./utils/BaseTest.sol";
 import {FairLaunch} from "../src/FairLaunch.sol";
 import {LaunchFactory} from "../src/LaunchFactory.sol";
@@ -334,6 +335,33 @@ contract FairLaunchTest is BaseTest {
         vm.prank(dev);
         vm.expectRevert(abi.encodeWithSelector(LaunchFactory.InvalidParams.selector, "team tax must be labelled"));
         factory.createLaunch(defaultParams(), t);
+    }
+
+    event LaunchMetadata(address indexed launch, string uri);
+
+    function test_Factory_EmitsMetadataOnce() public {
+        string memory uri = 'data:application/json,{"name":"Fair Token","image":"data:image/webp;base64,AAAA"}';
+        vm.recordLogs();
+        vm.prank(dev);
+        FairLaunch l = factory.createLaunch(defaultParams(), defaultTax(), uri);
+        Vm.Log[] memory logs = vm.getRecordedLogs();
+        bytes32 topic = keccak256("LaunchMetadata(address,string)");
+        uint256 found;
+        for (uint256 i; i < logs.length; ++i) {
+            if (logs[i].topics[0] == topic) {
+                ++found;
+                assertEq(address(uint160(uint256(logs[i].topics[1]))), address(l));
+                assertEq(abi.decode(logs[i].data, (string)), uri);
+            }
+        }
+        assertEq(found, 1);
+    }
+
+    function test_Factory_RejectsOversizedMetadata() public {
+        bytes memory big = new bytes(48_001);
+        vm.prank(dev);
+        vm.expectRevert(abi.encodeWithSelector(LaunchFactory.InvalidParams.selector, "metadata"));
+        factory.createLaunch(defaultParams(), defaultTax(), string(big));
     }
 
     function _expectInvalid(LaunchFactory.LaunchParams memory p) internal {

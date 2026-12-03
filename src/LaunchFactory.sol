@@ -67,6 +67,13 @@ contract LaunchFactory {
         uint24 floorFee
     );
 
+    /// @notice Token metadata (name/description/image/socials) as a URI, usually a `data:application/json`
+    ///         URI with a small inline WebP. Emitted once at creation and never stored or changeable,
+    ///         so a creator can't swap the image after people buy.
+    event LaunchMetadata(address indexed launch, string uri);
+
+    uint256 public constant MAX_METADATA_BYTES = 48_000;
+
     error InvalidParams(string reason);
 
     constructor(IPoolManager poolManager_, IHooks hook_) {
@@ -82,6 +89,20 @@ contract LaunchFactory {
         external
         returns (FairLaunch launch)
     {
+        return _create(p, tax);
+    }
+
+    /// @notice Same as createLaunch, plus a one-time metadata event (see LaunchMetadata).
+    function createLaunch(LaunchParams calldata p, FairLaunch.TaxRecipient[] calldata tax, string calldata metadataURI)
+        external
+        returns (FairLaunch launch)
+    {
+        if (bytes(metadataURI).length > MAX_METADATA_BYTES) revert InvalidParams("metadata");
+        launch = _create(p, tax);
+        emit LaunchMetadata(address(launch), metadataURI);
+    }
+
+    function _create(LaunchParams calldata p, FairLaunch.TaxRecipient[] calldata tax) internal returns (FairLaunch launch) {
         uint16 teamTaxBps = _validate(p, tax);
         FairLaunch.Config memory c = _config(p);
 

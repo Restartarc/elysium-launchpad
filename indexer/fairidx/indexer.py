@@ -2,7 +2,7 @@
 from __future__ import annotations
 
 from . import analyze
-from .chain import BURN, TOPIC_LAUNCH_CREATED, TOPIC_TRANSFER, ZERO, Chain, topic_addr
+from .chain import BURN, TOPIC_COMMITTED, TOPIC_LAUNCH_CREATED, TOPIC_TRANSFER, ZERO, Chain, topic_addr
 from .funding import ScanFunding
 
 
@@ -24,6 +24,12 @@ class Indexer:
         for log in self.chain.logs(self.factory, [TOPIC_LAUNCH_CREATED], frm, head):
             t = log["topics"]
             self.store.add_launch(topic_addr(t[1]), topic_addr(t[2]), topic_addr(t[3]), int(log["blockNumber"], 16))
+
+        launch_addrs = [r[0] for r in self.store.launches()]
+        if launch_addrs:
+            for log in self.chain.logs(launch_addrs, [TOPIC_COMMITTED], frm, head):
+                self.store.add_commit(log["address"].lower(), topic_addr(log["topics"][1]), int(log["data"][2:66], 16),
+                                      log["transactionHash"], int(log["logIndex"], 16))
 
         tokens = [r[1] for r in self.store.launches()]
         if tokens:
@@ -54,7 +60,8 @@ class Indexer:
             balances = self.store.balances(token)
             contracts = self._contracts(launch, balances)
             transfers = self.store.transfers(token)
-            wallets = {h for h, b in balances.items() if b > 0 and h not in contracts}
+            commits = self.store.commits(launch)
+            wallets = {h for h, b in balances.items() if b > 0 and h not in contracts} | set(commits)
             wallets |= {t["from"] for t in transfers if t["from"] not in contracts}
             wallets.add(dev)
             # funding for every wallet plus their funders (2 hops)
@@ -70,5 +77,6 @@ class Indexer:
             funding_linked = {w for w in every if graph.linked(w, dev)}
             s["flags"] = analyze.flags_for(transfers, dev, funding_linked, contracts)
             s["devLinkedEver"] = len(linked)
+            s.update(analyze.commit_share(commits, dev, linked))
             s.update({"launch": launch, "token": token, "dev": dev, "block": head})
             self.store.set_summary(launch, s, head)

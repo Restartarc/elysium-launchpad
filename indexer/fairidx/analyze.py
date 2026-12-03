@@ -117,3 +117,15 @@ def flags_for(transfers: list, dev: str, linked: set, contracts: set) -> list:
             }
         )
     return out
+
+
+def commit_share(commits: dict, dev: str, linked: set) -> dict:
+    """Share of the sale committed by the dev or dev-linked wallets (matters most while the sale is open)."""
+    dev = dev.lower()
+    total = sum(commits.values())
+    tied = {b: a for b, a in commits.items() if b.lower() == dev or b.lower() in linked}
+    return {
+        "committers": len(commits),
+        "devLinkedCommitters": len(tied),
+        "devLinkedCommitPct": round(100.0 * sum(tied.values()) / total, 4) if total else 0.0,
+    }

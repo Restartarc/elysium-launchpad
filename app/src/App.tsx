@@ -1,0 +1,71 @@
+import { lazy, Suspense, useEffect, useState } from "react";
+import { BrowserRouter, Route, Routes, useLocation } from "react-router-dom";
+import { WalletProvider } from "./chain/wallet";
+import { ErrorBoundary } from "./components/ErrorBoundary";
+import { MobileTabs, MobileTop, Rail } from "./components/Nav";
+import { SearchPalette, WalletPicker } from "./components/Overlays";
+import { Wave } from "./components/Wave";
+import { DataProvider } from "./data/store";
+import { Launches } from "./pages/Launches";
+
+const Token = lazy(() => import("./pages/Token"));
+const Create = lazy(() => import("./pages/Create"));
+const Claims = lazy(() => import("./pages/Claims"));
+const Guide = lazy(() => import("./pages/Guide"));
+const NotFound = lazy(() => import("./pages/NotFound"));
+
+function ScrollTop() {
+  const { pathname } = useLocation();
+  useEffect(() => { window.scrollTo({ top: 0 }); }, [pathname]);
+  return null;
+}
+
+function Shell() {
+  const [search, setSearch] = useState(false);
+  const { pathname } = useLocation();
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") { e.preventDefault(); setSearch((s) => !s); }
+      if (e.key === "/" && !(e.target as HTMLElement).closest("input,textarea")) { e.preventDefault(); setSearch(true); }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, []);
+  return (
+    <>
+      <Wave />
+      <ScrollTop />
+      <Rail onSearch={() => setSearch(true)} />
+      <MobileTop onSearch={() => setSearch(true)} />
+      <main className="md:pl-[92px]">
+        <ErrorBoundary resetKey={pathname}>
+        <Suspense fallback={<div className="mx-auto max-w-[1180px] px-8 pt-16"><div className="skeleton h-12 w-64 rounded" /></div>}>
+          <Routes>
+            <Route path="/" element={<Launches />} />
+            <Route path="/t/:id" element={<Token />} />
+            <Route path="/launch" element={<Create />} />
+            <Route path="/claims" element={<Claims />} />
+            <Route path="/guide" element={<Guide />} />
+            <Route path="*" element={<NotFound />} />
+          </Routes>
+        </Suspense>
+        </ErrorBoundary>
+      </main>
+      <MobileTabs />
+      <WalletPicker />
+      <SearchPalette open={search} onClose={() => setSearch(false)} />
+    </>
+  );
+}
+
+export default function App() {
+  return (
+    <BrowserRouter>
+      <WalletProvider>
+        <DataProvider>
+          <Shell />
+        </DataProvider>
+      </WalletProvider>
+    </BrowserRouter>
+  );
+}

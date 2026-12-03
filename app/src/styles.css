@@ -1,0 +1,93 @@
+@import "tailwindcss";
+@import "@fontsource-variable/geist";
+@import "@fontsource-variable/geist-mono";
+
+/* ---------------------------------------------------------------- tokens */
+@theme {
+  --font-sans: "Geist Variable", ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-mono: "Geist Mono Variable", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  --color-bg: #050506;
+  --color-fg: #eef0f3;
+  --color-brand: #ff6a1a;
+  --color-brand-2: #ff8f4d;
+  --color-brand-ink: #1a0a02;
+  --color-positive: #2ee59d;
+  --color-negative: #ff5470;
+  --color-warning: #fbbf24;
+  --color-muted: color-mix(in srgb, #eef0f3 58%, #050506);
+  --color-muted-2: color-mix(in srgb, #eef0f3 38%, #050506);
+  --color-line: color-mix(in srgb, #eef0f3 10%, #050506);
+  --color-line-strong: color-mix(in srgb, #eef0f3 18%, #050506);
+  --color-surface: color-mix(in srgb, #eef0f3 3%, #050506);
+  --color-surface-2: color-mix(in srgb, #eef0f3 6%, #050506);
+
+  --ease-out-quart: cubic-bezier(0.25, 1, 0.5, 1);
+  --ease-spring: cubic-bezier(0.34, 1.4, 0.64, 1);
+}
+
+html { background: var(--color-bg); color-scheme: dark; -webkit-tap-highlight-color: transparent; }
+body {
+  /* no background here: html carries it, so the fixed wave layer (z -10) isn't painted over */
+  margin: 0; color: var(--color-fg);
+  font-family: var(--font-sans); -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility;
+  font-feature-settings: "ss01", "cv11";
+}
+::selection { background: color-mix(in srgb, var(--color-brand) 40%, transparent); }
+* { scrollbar-width: thin; scrollbar-color: var(--color-line-strong) transparent; }
+:focus-visible { outline: 2px solid var(--color-brand); outline-offset: 2px; border-radius: 6px; }
+.tabular { font-variant-numeric: tabular-nums; }
+.label { font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--color-muted-2); }
+
+/* ---------------------------------------------------------------- junctions
+   A 1px point where two borders meet, with 7px arms. Place inside a positioned element:
+   <Joint at="tl" /> etc. Arms point along the borders that meet there. */
+.joint { position: absolute; width: 1px; height: 1px; background: color-mix(in srgb, var(--color-fg) 45%, transparent); z-index: 2; pointer-events: none; }
+.joint > i { position: absolute; background: inherit; display: block; }
+.joint > i.up { bottom: 100%; left: 0; width: 1px; height: 7px; }
+.joint > i.down { top: 100%; left: 0; width: 1px; height: 7px; }
+.joint > i.left { right: 100%; top: 0; height: 1px; width: 7px; }
+.joint > i.right { left: 100%; top: 0; height: 1px; width: 7px; }
+
+/* ---------------------------------------------------------------- surfaces */
+.dots {
+  background-image: radial-gradient(color-mix(in srgb, var(--color-fg) 13%, transparent) 1px, transparent 1px);
+  background-size: 22px 22px; background-position: -11px -11px;
+  mask-image: radial-gradient(70% 60% at 50% 20%, #000, transparent 75%);
+}
+.btn-brand {
+  background: linear-gradient(180deg, var(--color-brand-2), var(--color-brand));
+  color: var(--color-brand-ink);
+  box-shadow: 0 1px 0 rgb(255 255 255 / 0.35) inset, 0 -2px 0 rgb(0 0 0 / 0.18) inset, 0 8px 28px -8px color-mix(in srgb, var(--color-brand) 70%, transparent);
+}
+.btn-brand:hover { filter: brightness(1.06); }
+.glow-line { background: linear-gradient(90deg, transparent, var(--color-brand) 20%, var(--color-brand) 80%, transparent); box-shadow: 0 0 18px 1px color-mix(in srgb, var(--color-brand) 60%, transparent); }
+
+/* ---------------------------------------------------------------- motion */
+@keyframes rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+@keyframes pop { from { opacity: 0; transform: translateY(4px) scale(0.96); } to { opacity: 1; transform: none; } }
+@keyframes fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes sheet { from { transform: translateY(100%); } to { transform: none; } }
+@keyframes shimmer { to { background-position: -200% 0; } }
+@keyframes pulse-dot { 0%, 100% { opacity: 1; } 50% { opacity: 0.35; } }
+@keyframes flash-up { from { color: var(--color-positive); } }
+@keyframes flash-down { from { color: var(--color-negative); } }
+.rise { animation: rise 0.6s var(--ease-out-quart) both; animation-delay: calc(var(--i, 0) * 45ms); }
+.pop { animation: pop 0.16s var(--ease-out-quart) both; transform-origin: var(--origin, center); }
+.fade { animation: fade 0.2s ease both; }
+.live-dot { animation: pulse-dot 1.6s ease-in-out infinite; }
+.skeleton { background: linear-gradient(90deg, var(--color-surface) 25%, var(--color-surface-2) 50%, var(--color-surface) 75%); background-size: 200% 100%; animation: shimmer 1.4s linear infinite; }
+.press { transition: transform 0.12s var(--ease-out-quart), background-color 0.15s, color 0.15s, border-color 0.15s, opacity 0.15s; }
+.press:active { transform: scale(0.97); }
+.lift { transition: transform 0.25s var(--ease-out-quart), border-color 0.2s; }
+@media (hover: hover) { .lift:hover { transform: translateY(-2px); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .rise, .pop, .fade, .live-dot { animation: none !important; }
+  .press:active, .lift:hover { transform: none !important; }
+  * { transition-duration: 0.01ms !important; }
+}
+
+/* safe areas for the installed PWA */
+.pb-safe { padding-bottom: max(env(safe-area-inset-bottom), 0px); }
+.pt-safe { padding-top: max(env(safe-area-inset-top), 0px); }
