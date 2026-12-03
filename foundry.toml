@@ -25,3 +25,4 @@ fail_on_revert = false
 
 [rpc_endpoints]
 elysium = "${ELYSIUM_RPC_URL}"
+elysium_testnet = "https://testnet-rpc.elysium.kinetiq.xyz"

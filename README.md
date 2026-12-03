@@ -16,6 +16,8 @@ The bids are public, not sealed. A single clearing price takes away the reason t
 > - **Two fixed:**
 >   - HYPE pushes now carry a 50k gas cap. Before, a gas-burning tax recipient made `collectFees()` use about 29M gas, nearly a whole block. A regression test now fails without the cap.
 >   - The hook's constructor rejects a zero owner.
+> - **Mainnet fork test** (`test/ForkMainnet.t.sol`, around block 16.31M). The full lifecycle runs against **Uniswap's real v4 PoolManager on Elysium mainnet**, on a local fork. Checked: sale, finalize, the pool opening at the clearing price, the dynamic-fee ramp being honoured, claims, a sell, and fee collection. A stranger can't create a pool with our hook. The CREATE2 deployer exists on mainnet. Nothing is sent on-chain. Run it with `FORK_TESTS=true forge test --mc ForkMainnetTest`. It's skipped by default.
+> - **Elysium testnet** has no Uniswap v4 deployment. `script/DeployTestnet.s.sol` deploys its own PoolManager there, and a dry run against live testnet state succeeds (about 16.4M gas, ~0.0033 HYPE). It hasn't been broadcast yet: it waits until a public bounty launch is needed.
 > - **Echidna 2.4.0 and Medusa 1.5.1:** all 5 settlement properties hold, over 100,080 and 218,544 calls. Medusa's coverage report is written to `medusa-corpus/coverage/`.
 > - **The rest are by design.** Transfers of our own token revert on failure. `finalize` is `nonReentrant` and `openPool` can only be called by the contract itself. The sale window and ramp are meant to depend on timestamps. The tax table has at most 4 recipients.
 
