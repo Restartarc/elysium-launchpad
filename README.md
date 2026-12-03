@@ -16,6 +16,7 @@ The bids are public, not sealed. A single clearing price takes away the reason t
 > - **Two fixed:**
 >   - HYPE pushes now carry a 50k gas cap. Before, a gas-burning tax recipient made `collectFees()` use about 29M gas, nearly a whole block. A regression test now fails without the cap.
 >   - The hook's constructor rejects a zero owner.
+> - **Echidna 2.4.0 and Medusa 1.5.1:** all 5 settlement properties hold, over 100,080 and 218,544 calls. Medusa's coverage report is written to `medusa-corpus/coverage/`.
 > - **The rest are by design.** Transfers of our own token revert on failure. `finalize` is `nonReentrant` and `openPool` can only be called by the contract itself. The sale window and ramp are meant to depend on timestamps. The tax table has at most 4 recipients.
 
 ## Contracts
