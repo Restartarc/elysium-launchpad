@@ -97,6 +97,7 @@
   <form class="live" id="liveForm">
     <input id="launchAddr" placeholder="FairLaunch address (0x…)" spellcheck="false" autocomplete="off">
     <input id="rpcUrl" placeholder="RPC URL" value="https://rpc.elysium.kinetiq.xyz" spellcheck="false" autocomplete="off">
+    <input id="indexerUrl" placeholder="Indexer URL (optional), e.g. http://127.0.0.1:8799" spellcheck="false" autocomplete="off">
     <button type="submit">Load</button>
   </form>
   <div class="err" id="err" hidden></div>
@@ -170,7 +171,7 @@
       </div>
     </div>
   </section>
-  <footer>Fields marked "indexer" come from the off-chain funding-graph indexer. The demos fill them with sample values; in live mode they stay empty until the indexer is connected.</footer>
+  <footer>Fields marked "indexer" come from the off-chain funding-graph indexer. The demos fill them with sample values; in live mode they fill in when an indexer URL is given (see indexer/README.md).</footer>
 </div>
 
 <script type="module">
@@ -180,6 +181,7 @@ const feePct = (pips) => (pips / 10_000).toFixed(2).replace(/\.?0+$/, "") + "%";
 const short = (a) => a ? a.slice(0, 6) + "…" + a.slice(-4) : "";
 const BURN = "0x000000000000000000000000000000000000dead";
 const STATES = ["Sale", "Live", "Failed"];
+const fmtTokens = (n) => n >= 1e9 ? (n / 1e9).toFixed(2) + "B" : n >= 1e6 ? (n / 1e6).toFixed(1) + "M" : n >= 1e3 ? (n / 1e3).toFixed(1) + "K" : String(n);
 let clockOffset = 0; // live mode: chain time minus browser time, so ramp and vesting follow the chain
 const now = () => Math.floor(Date.now() / 1000) + clockOffset;
 
@@ -212,10 +214,14 @@ function flagsFor(d) {
   if (c.teamTaxBps > 0) f.push(["warn", `Team receives ${pct(c.teamTaxBps, 0)} of the ${feePct(c.floorFee)} tax.`]);
   else f.push(["good", "No tax goes to the team."]);
   if (ix) {
-    if (ix.devLinkedPct >= 5) f.push(["bad", `${ix.devLinkedWallets} wallets funded by the dev hold ${ix.devLinkedPct.toFixed(1)}% of supply.`]);
+    if (ix.devLinkedPct >= 5) f.push(["bad", `${ix.devLinkedWallets} dev-linked wallet${ix.devLinkedWallets > 1 ? "s" : ""} hold${ix.devLinkedWallets > 1 ? "" : "s"} ${ix.devLinkedPct.toFixed(1)}% of supply.`]);
     else if (ix.devLinkedPct > 0) f.push(["warn", `${ix.devLinkedWallets} dev-linked wallet${ix.devLinkedWallets > 1 ? "s" : ""} hold${ix.devLinkedWallets > 1 ? "" : "s"} ${ix.devLinkedPct.toFixed(1)}%.`]);
     else f.push(["good", "No early buyers share funding with the dev."]);
     if (ix.top10ClusterPct >= 50) f.push(["bad", `Top-10 holder clusters own ${ix.top10ClusterPct.toFixed(0)}% of supply.`]);
+    const tok = (fl) => fl.reduce((s, x) => s + Number(BigInt(x.amount) / 10n ** 18n), 0);
+    const sells = (ix.flags || []).filter(x => x.kind === "sell"), moves = (ix.flags || []).filter(x => x.kind === "transfer");
+    if (sells.length) f.push(["bad", `${sells.some(x => x.who === "dev") ? "Dev" : "Dev-linked wallets"} sold ${fmtTokens(tok(sells))} tokens in ${sells.length} sale${sells.length > 1 ? "s" : ""}.`]);
+    if (moves.length) f.push(["warn", `Dev-linked tokens moved to ${moves.length} other wallet${moves.length > 1 ? "s" : ""} (${fmtTokens(tok(moves))} tokens), often a step before selling.`]);
   }
   if (c.raiseToPoolBps < 7000) f.push(["warn", `Only ${pct(c.raiseToPoolBps, 0)} of the raise went into liquidity.`]);
   if (d.state === 1) f.push(["good", "Liquidity is locked permanently. There is no removal function."]);
@@ -263,7 +269,7 @@ function render(d, sourceLabel) {
 
   const ix = d.indexer;
   $("linkedPct").innerHTML = ix ? `${ix.devLinkedPct.toFixed(1)}% <small>of supply</small>` : "—";
-  $("linkedNote").textContent = ix ? `${ix.devLinkedWallets} wallet${ix.devLinkedWallets === 1 ? "" : "s"} share a funding source with the dev (2 hops).` : "Indexer not connected.";
+  $("linkedNote").textContent = ix ? `${ix.devLinkedWallets} wallet${ix.devLinkedWallets === 1 ? "" : "s"} were funded by the dev within 2 hops, or received tokens from a wallet that was.` : "Indexer not connected.";
 
   $("taxPct").innerHTML = `${feePct(c.floorFee)} <small>per swap</small>`;
   $("taxTable").innerHTML = d.tax.map(r => {
@@ -323,7 +329,16 @@ const ABI = [
 ];
 const TOKEN_ABI = ["function name() view returns (string)", "function symbol() view returns (string)", "function totalSupply() view returns (uint256)"];
 
-async function loadLive(addr, rpc) {
+async function loadIndexer(base, addr) {
+  if (!base) return null;
+  const r = await fetch(base.replace(/\/$/, "") + "/launch/" + addr.toLowerCase());
+  if (!r.ok) throw new Error(`indexer returned ${r.status}`);
+  const s = await r.json();
+  return { devLinkedPct: s.devLinkedPct, devLinkedWallets: s.devLinkedWallets, top10Pct: s.top10Pct,
+           top10ClusterPct: s.top10ClusterPct, flags: s.flags, block: s.block };
+}
+
+async function loadLive(addr, rpc, indexerBase) {
   const { createPublicClient, http, parseAbi, formatEther } = await import("https://esm.sh/viem@2.21.54");
   const client = createPublicClient({ transport: http(rpc) });
   const abi = parseAbi(ABI), tabi = parseAbi(TOKEN_ABI);
@@ -334,7 +349,10 @@ async function loadLive(addr, rpc) {
   const [name, symbol, supply] = await Promise.all(["name", "symbol", "totalSupply"].map(t));
   const block = await client.getBlock();
   clockOffset = Number(block.timestamp) - Math.floor(Date.now() / 1000);
+  let indexer = null, indexerError = null;
+  try { indexer = await loadIndexer(indexerBase, addr); } catch (e) { indexerError = e.message; }
   return {
+    indexerError,
     launch: addr, name, symbol, state: Number(state), totalSupply: Number(formatEther(supply)),
     card: { dev: card[0], devShareBps: Number(card[1]), saleShareBps: Number(card[2]), lpShareOfSupplyBps: Number(card[3]),
             raiseToPoolBps: Number(card[4]), teamTaxBps: Number(card[5]), floorFee: card[6], startFee: card[7],
@@ -343,7 +361,7 @@ async function loadLive(addr, rpc) {
     totalCommitted: Number(formatEther(total)), acceptedRaise: Number(formatEther(accepted)),
     openTime: Number(openTime), saleStart: Number(cfg.saleStart), saleEnd: Number(cfg.saleEnd),
     devReleasedPct: cfg.devAllocation > 0n ? Number(devReleased * 10000n / cfg.devAllocation) / 100 : 0,
-    indexer: null, // connect the funding-graph indexer here
+    indexer,
   };
 }
 
@@ -364,10 +382,14 @@ function setMode(mode) {
 document.querySelectorAll(".seg button").forEach(b => b.addEventListener("click", () => setMode(b.dataset.mode)));
 $("liveForm").addEventListener("submit", async (e) => {
   e.preventDefault();
-  const addr = $("launchAddr").value.trim(), rpc = $("rpcUrl").value.trim();
+  const addr = $("launchAddr").value.trim(), rpc = $("rpcUrl").value.trim(), idx = $("indexerUrl").value.trim();
   $("err").hidden = true;
   if (!/^0x[0-9a-fA-F]{40}$/.test(addr)) { $("err").textContent = "Enter a FairLaunch contract address."; $("err").hidden = false; return; }
-  try { show(await loadLive(addr, rpc), "Live · " + new URL(rpc).host); }
+  try {
+    const d = await loadLive(addr, rpc, idx);
+    show(d, "Live · " + new URL(rpc).host + (d.indexer ? " · indexer block " + d.indexer.block : ""));
+    if (d.indexerError) { $("err").textContent = "On-chain data loaded, but the indexer couldn't be reached: " + d.indexerError; $("err").hidden = false; }
+  }
   catch (err) { $("err").textContent = "Couldn't read that contract: " + (err.shortMessage || err.message); $("err").hidden = false; }
 });
 
@@ -376,6 +398,7 @@ if (params.get("launch")) {
   setMode("live");
   $("launchAddr").value = params.get("launch");
   if (params.get("rpc")) $("rpcUrl").value = params.get("rpc");
+  if (params.get("indexer")) $("indexerUrl").value = params.get("indexer");
   $("liveForm").requestSubmit();
 } else setMode("clean");
 timer = setInterval(() => current && drawRamp(current), 1000);

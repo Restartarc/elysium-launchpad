@@ -6,3 +6,6 @@ medusa-corpus/
 echidna-corpus/
 .env
 .tools/
+indexer/demo/.last_scenario
+*.sqlite
+__pycache__/
