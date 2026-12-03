@@ -28,8 +28,7 @@
 
 html { background: var(--color-bg); color-scheme: dark; -webkit-tap-highlight-color: transparent; }
 body {
-  /* no background here: html carries it, so the fixed wave layer (z -10) isn't painted over */
-  margin: 0; color: var(--color-fg);
+  margin: 0; background: var(--color-bg); color: var(--color-fg);
   font-family: var(--font-sans); -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility;
   font-feature-settings: "ss01", "cv11";
 }

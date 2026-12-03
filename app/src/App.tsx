@@ -1,5 +1,5 @@
 import { lazy, Suspense, useEffect, useState } from "react";
-import { BrowserRouter, Route, Routes, useLocation } from "react-router-dom";
+import { BrowserRouter, HashRouter, Route, Routes, useLocation } from "react-router-dom";
 import { WalletProvider } from "./chain/wallet";
 import { ErrorBoundary } from "./components/ErrorBoundary";
 import { MobileTabs, MobileTop, Rail } from "./components/Nav";
@@ -37,7 +37,7 @@ function Shell() {
       <ScrollTop />
       <Rail onSearch={() => setSearch(true)} />
       <MobileTop onSearch={() => setSearch(true)} />
-      <main className="md:pl-[92px]">
+      <main className="relative z-[1] md:pl-[92px]">
         <ErrorBoundary resetKey={pathname}>
         <Suspense fallback={<div className="mx-auto max-w-[1180px] px-8 pt-16"><div className="skeleton h-12 w-64 rounded" /></div>}>
           <Routes>
@@ -58,14 +58,17 @@ function Shell() {
   );
 }
 
+/** The hosted preview can't use path routing, so it routes on the hash. */
+const Router = import.meta.env.VITE_ARTIFACT ? HashRouter : BrowserRouter;
+
 export default function App() {
   return (
-    <BrowserRouter>
+    <Router>
       <WalletProvider>
         <DataProvider>
           <Shell />
         </DataProvider>
       </WalletProvider>
-    </BrowserRouter>
+    </Router>
   );
 }

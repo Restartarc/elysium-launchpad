@@ -4,7 +4,8 @@ import { registerSW } from "virtual:pwa-register";
 import App from "./App";
 import "./styles.css";
 
-registerSW({ immediate: true });
+// service workers aren't available in the hosted preview frame
+if (!import.meta.env.VITE_ARTIFACT) registerSW({ immediate: true });
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode>

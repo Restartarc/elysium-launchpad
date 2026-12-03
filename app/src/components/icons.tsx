@@ -1,4 +1,7 @@
 /** Brand and custom glyphs (lucide covers the generic UI icons). All 1em, currentColor unless branded. */
+/** Public-folder URL that works under any base path (root deploys and the hosted preview). */
+export const asset = (p: string) => `${import.meta.env.BASE_URL}${p.replace(/^\//, "")}`;
+
 type P = { className?: string; size?: number };
 const s = (size?: number) => ({ width: size ?? "1em", height: size ?? "1em" });
 
@@ -15,16 +18,16 @@ export const TelegramLogo = ({ className, size }: P) => (
 );
 
 export const UniswapLogo = ({ className, size }: P) => (
-  <img src="/brand/uniswap.svg" alt="" {...s(size)} className={className} style={{ objectFit: "contain" }} />
+  <img src={asset("brand/uniswap.svg")} alt="" {...s(size)} className={className} style={{ objectFit: "contain" }} />
 );
 
 export const ElysiumLogo = ({ className, size }: P) => (
-  <img src="/brand/elysium.svg" alt="" {...s(size)} className={className} />
+  <img src={asset("brand/elysium.svg")} alt="" {...s(size)} className={className} />
 );
 
 /** HYPE: Hyperliquid's mark, from the token's own logo file. */
 export const HypeLogo = ({ className, size }: P) => (
-  <img src="/brand/hype.png" alt="" {...s(size)} className={`rounded-full ${className ?? ""}`} />
+  <img src={asset("brand/hype.png")} alt="" {...s(size)} className={`rounded-full ${className ?? ""}`} />
 );
 
 /** Equal bars used for "uniform price" (the Par idea in a glyph). */

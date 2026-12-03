@@ -1,4 +1,5 @@
 import { rand } from "../lib/format";
+import { asset } from "../components/icons";
 import type { Candle, Launch } from "./types";
 
 const BURN = "0x000000000000000000000000000000000000dead";
@@ -41,7 +42,7 @@ export async function sampleLaunches(now = Date.now()): Promise<Launch[]> {
       ? [{ kind: "sell" as const, who: "dev-linked" as const, wallet: creatorFor(seed + "s"), to: "0x0000000000000000000000000000000000000000", amount: 4_000_000 + r(10) * 20_000_000, tx: "", block: 0 }]
       : [];
     return {
-      id: t.token, token: t.token, name: t.name, symbol: t.symbol, image: t.image,
+      id: t.token, token: t.token, name: t.name, symbol: t.symbol, image: asset(t.image),
       creator: creatorFor(seed), createdAt: state === "sale" ? now - (saleMinutes > 20 ? 8 : 3) * 60_000 : created,
       state, saleStart: state === "sale" ? now - 4 * 60_000 : created, saleEnd, openTime, rampDuration,
       startFee: 300_000, floorFee: [5_000, 10_000, 10_000, 20_000][Math.floor(r(11) * 4)],

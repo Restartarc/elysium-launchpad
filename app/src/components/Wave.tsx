@@ -42,7 +42,7 @@ export function Wave() {
     return () => { cancelAnimationFrame(raf); document.removeEventListener("visibilitychange", onVis); };
   }, []);
   return (
-    <div aria-hidden="true" className="pointer-events-none fixed inset-0 -z-10 overflow-hidden">
+    <div aria-hidden="true" className="pointer-events-none fixed inset-0 z-0 overflow-hidden">
       <canvas ref={ref} className="absolute inset-0 h-full w-full opacity-90 blur-[28px] [image-rendering:auto]" />
       <div className="absolute inset-0 bg-[radial-gradient(120%_80%_at_50%_0%,transparent_40%,#050506_85%)]" />
     </div>
