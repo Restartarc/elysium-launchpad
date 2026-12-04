@@ -26,14 +26,14 @@ export default function Landing() {
   const [menu, setMenu] = useState(false);
   useEffect(() => { document.title = "Par: fair launches on Elysium"; }, []);
   return (
-    <div className="relative z-[1] min-h-svh sm:px-6">
+    <div className="relative z-[1] min-h-svh overflow-x-clip sm:px-6">
       <div className="relative mx-auto w-full max-w-6xl bg-bg/55 sm:border-x sm:border-line">
         {/* header */}
         <header className="pt-safe sticky top-0 z-40 border-b border-line bg-bg/80 backdrop-blur-md">
           <div className="relative flex h-16 items-center justify-between gap-4 px-4 sm:px-8">
-            <Link to="/" className="flex items-center gap-2.5" aria-label="Par home"><ParMark size={28} /><span className="text-[17px] font-semibold tracking-[-0.02em]">Par</span></Link>
+            <Link to="/" className="flex h-10 items-center gap-2.5" aria-label="Par home"><ParMark size={28} /><span className="text-[17px] font-semibold tracking-[-0.02em]">Par</span></Link>
             <nav className="absolute left-1/2 hidden -translate-x-1/2 items-center gap-7 md:flex" aria-label="Sections">
-              {NAV.map(([id, label]) => <button key={id} onClick={() => scrollTo(id)} className="press text-[14.5px] text-muted hover:text-fg">{label}</button>)}
+              {NAV.map(([id, label]) => <button key={id} onClick={() => scrollTo(id)} className="press h-10 text-[14.5px] text-muted hover:text-fg">{label}</button>)}
             </nav>
             <div className="flex items-center gap-2">
               <Link to="/app" className="press hidden h-10 items-center gap-1.5 rounded-full bg-fg px-4 text-[14px] font-medium text-bg hover:bg-white sm:inline-flex">Open app <ArrowRight className="size-4" /></Link>
@@ -143,7 +143,7 @@ function Fairness() {
             );
           })}
         </div>
-        <Link to="/app" className="press mt-6 inline-flex items-center gap-1.5 text-[14.5px] text-fg hover:underline">See every launch <ArrowRight className="size-4" /></Link>
+        <Link to="/app" className="press mt-4 inline-flex h-10 items-center gap-1.5 text-[14.5px] text-fg hover:underline">See every launch <ArrowRight className="size-4" /></Link>
       </div>
     </Band>
   );
@@ -228,14 +228,14 @@ function Footer() {
         </div>
         <div className="md:col-span-3">
           <span className="label">Pad</span>
-          <ul className="mt-3 space-y-2 text-[14px]">
-            {[["/app", "Launches"], ["/app/launch", "Launch a coin"], ["/app/claims", "Claims"], ["/app/guide", "Guide"]].map(([to, l]) => <li key={to}><Link to={to} className="text-muted hover:text-fg">{l}</Link></li>)}
+          <ul className="mt-2 text-[14px]">
+            {[["/app", "Launches"], ["/app/launch", "Launch a coin"], ["/app/claims", "Claims"], ["/app/guide", "Guide"]].map(([to, l]) => <li key={to}><Link to={to} className="inline-flex h-9 items-center text-muted hover:text-fg">{l}</Link></li>)}
           </ul>
         </div>
         <div className="md:col-span-3">
           <span className="label">Built on</span>
-          <ul className="mt-3 space-y-2 text-[14px] text-muted">
-            {built.map(([icon, l]) => <li key={l} className="flex items-center gap-2">{icon}{l}</li>)}
+          <ul className="mt-2 text-[14px] text-muted">
+            {built.map(([icon, l]) => <li key={l} className="flex h-9 items-center gap-2">{icon}{l}</li>)}
           </ul>
         </div>
       </div>

@@ -1,6 +1,6 @@
 import { useEffect, useRef } from "react";
 
-/** Background light: slow ember ribbons on near-black, drawn small and scaled up (cheap, soft).
+/** Background light: slow mint ribbons on near-black, drawn small and scaled up (cheap, soft).
  *  Pauses when the tab is hidden; draws one still frame when reduced motion is preferred. */
 export function Wave() {
   const ref = useRef<HTMLCanvasElement>(null);

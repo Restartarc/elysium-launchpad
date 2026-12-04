@@ -147,14 +147,14 @@ function RowBadges({ l, now }: { l: Launch; now: number }) {
 function TokenTable({ rows, now }: { rows: Launch[]; now: number }) {
   return (
     <div role="table" aria-label="Launches" className="mt-2">
-      <div role="row" className="hidden grid-cols-[minmax(0,1fr)_110px_140px_120px] gap-4 border-b border-line px-3 py-3 text-[12.5px] text-muted-2 md:grid">
+      <div role="row" className="hidden grid-cols-[minmax(0,1fr)_110px_140px_120px] gap-4 border-b border-line px-3 py-3 text-[12.5px] text-muted-2 lg:grid">
         <span role="columnheader" className="pl-[60px]">Token</span><span role="columnheader">Pair</span><span role="columnheader" className="text-right">Graph</span><span role="columnheader" className="text-right">Market cap</span>
       </div>
       {rows.map((l, i) => {
         const st = stateAt(l, now);
         return (
           <Link role="row" key={l.id} to={`/app/t/${l.id}`} style={{ "--i": Math.min(i, 12) } as React.CSSProperties}
-            className="rise group grid grid-cols-[minmax(0,1fr)_auto] items-center gap-4 border-b border-line px-3 py-3.5 transition-colors hover:bg-surface md:grid-cols-[minmax(0,1fr)_110px_140px_120px]">
+            className="rise group grid grid-cols-[minmax(0,1fr)_auto] items-center gap-4 border-b border-line px-3 py-3.5 transition-colors hover:bg-surface lg:grid-cols-[minmax(0,1fr)_110px_140px_120px]">
             <div role="cell" className="flex min-w-0 items-center gap-4">
               <TokenAvatar l={l} now={now} />
               <div className="min-w-0 space-y-1.5">
@@ -162,8 +162,8 @@ function TokenTable({ rows, now }: { rows: Launch[]; now: number }) {
                 <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1.5"><Creator l={l} now={now} /><RowBadges l={l} now={now} /></div>
               </div>
             </div>
-            <div role="cell" className="hidden items-center gap-2 text-[14px] md:flex"><HypeLogo size={18} />HYPE</div>
-            <div role="cell" className="hidden justify-end md:flex">{st === "sale" ? <SaleBar l={l} /> : <Sparkline candles={l.candles} />}</div>
+            <div role="cell" className="hidden items-center gap-2 text-[14px] lg:flex"><HypeLogo size={18} />HYPE</div>
+            <div role="cell" className="hidden justify-end lg:flex">{st === "sale" ? <SaleBar l={l} /> : <Sparkline candles={l.candles} />}</div>
             <div role="cell" className="text-right">
               {st === "sale" ? (<><div className="text-[15px] tabular">{hype(l.committed)}</div><div className="text-[12px] text-brand">committed</div></>)
                 : (<><div className="text-[15px] tabular">{usd(l.mcapUsd)}</div><div className={`text-[12px] tabular ${l.change24h >= 0 ? "text-positive" : "text-negative"}`}>{signedPct(l.change24h)}</div></>)}
@@ -178,7 +178,7 @@ function TokenTable({ rows, now }: { rows: Launch[]; now: number }) {
 export function SampleTag() {
   return (
     <Tooltip content="A real Elysium coin shown as an example. It wasn't launched through Par.">
-      <span tabIndex={0} className="inline-flex h-[18px] items-center gap-1 rounded border border-warning/30 bg-warning/[0.07] px-1 text-[10.5px] text-warning"><FlaskConical className="size-3" />Sample</span>
+      <span tabIndex={0} className="inline-flex h-[18px] items-center gap-1 rounded border border-warning/30 bg-warning/[0.07] px-1 text-[11px] text-warning"><FlaskConical className="size-3" />Sample</span>
     </Tooltip>
   );
 }

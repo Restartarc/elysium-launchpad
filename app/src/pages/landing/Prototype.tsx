@@ -36,7 +36,7 @@ export function Prototype() {
           </div>
           <div className="flex items-end justify-between gap-4 border-b border-line px-4 pt-3 sm:px-5">
             <Tabs tabs={TABS} value={sort} onChange={setSort} label="Sort the prototype board" />
-            <Link to="/app" className="press mb-3 hidden shrink-0 items-center gap-1.5 text-[13.5px] text-muted hover:text-fg sm:inline-flex">Full board <ArrowRight className="size-3.5" /></Link>
+            <Link to="/app" className="press mb-1 hidden h-10 shrink-0 items-center gap-1.5 text-[13.5px] text-muted hover:text-fg sm:inline-flex">Full board <ArrowRight className="size-3.5" /></Link>
           </div>
           <div key={sort}>
             {rows.map((l, i) => <Row key={l.id} l={l} now={now} i={i} />)}

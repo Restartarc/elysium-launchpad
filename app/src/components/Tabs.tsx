@@ -28,7 +28,7 @@ export function Tabs<T extends string>({ tabs, value, onChange, label }: { tabs:
           aria-selected={t.id === value}
           tabIndex={t.id === value ? 0 : -1}
           onClick={() => onChange(t.id)}
-          className={`press relative shrink-0 whitespace-nowrap pb-3 pt-1 text-[15px] ${t.id === value ? "text-fg" : "text-muted hover:text-fg"}`}
+          className={`press relative min-w-8 shrink-0 whitespace-nowrap pb-3 pt-1 text-center text-[15px] ${t.id === value ? "text-fg" : "text-muted hover:text-fg"}`}
         >
           {t.label}
         </button>

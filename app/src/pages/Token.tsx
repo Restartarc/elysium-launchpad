@@ -18,16 +18,18 @@ import { useData, useLaunch } from "../data/store";
 import { feeAt, stateAt, type Launch } from "../data/types";
 import { countdown, feePct, hype, num, pct, short, signedPct, smallNum, usd } from "../lib/format";
 import { SampleTag } from "./Launches";
+import NotFound from "./NotFound";
 
 export default function Token() {
   const { id } = useParams();
   const l = useLaunch(id);
   const { now, loading } = useData();
   if (!l) {
+    if (!loading) return <NotFound />;
     return (
       <div className="mx-auto max-w-[1180px] px-4 pb-28 pt-10 sm:px-8">
         <BackLink />
-        {loading ? <div className="skeleton mt-8 h-16 w-80 rounded" /> : <p className="mt-10 text-muted">No launch at <span className="font-mono">{short(id)}</span> on this network.</p>}
+        <div className="skeleton mt-8 h-16 w-80 rounded" />
       </div>
     );
   }
@@ -36,23 +38,26 @@ export default function Token() {
     <div className="mx-auto w-full max-w-[1180px] px-4 pb-28 pt-6 sm:px-8 md:pb-16 md:pt-10">
       <BackLink />
       <Header l={l} now={now} />
-      <div className="mt-8 grid gap-8 lg:grid-cols-[minmax(0,1fr)_350px]">
-        <div className="min-w-0 space-y-10">
+      {/* phones and tablets: view, then the action panel, then the detail; desktop: panel sticks beside both */}
+      <div className="mt-8 grid gap-x-8 gap-y-10 lg:grid-cols-[minmax(0,1fr)_350px] lg:grid-rows-[auto_1fr]">
+        <div className="min-w-0 lg:col-start-1 lg:row-start-1">
           {st === "sale" ? <SaleView l={l} now={now} /> : <ChartView l={l} />}
+        </div>
+        <aside className="lg:sticky lg:top-8 lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:self-start">
+          <ActionPanel l={l} now={now} />
+        </aside>
+        <div className="min-w-0 space-y-10 lg:col-start-1 lg:row-start-2">
           <Stats l={l} now={now} />
           <FairnessCard l={l} now={now} />
           <Details l={l} />
         </div>
-        <aside className="lg:sticky lg:top-8 lg:self-start">
-          <ActionPanel l={l} now={now} />
-        </aside>
       </div>
     </div>
   );
 }
 
 function BackLink() {
-  return <Link to="/app" className="press inline-flex items-center gap-1.5 text-[14px] text-muted hover:text-fg"><ArrowLeft className="size-4" />Launches</Link>;
+  return <Link to="/app" className="press -ml-1 inline-flex h-9 items-center gap-1.5 px-1 text-[14px] text-muted hover:text-fg"><ArrowLeft className="size-4" />Launches</Link>;
 }
 
 function CopyButton({ value, label }: { value: string; label: string }) {
@@ -60,7 +65,7 @@ function CopyButton({ value, label }: { value: string; label: string }) {
   return (
     <Tooltip content={done ? "Copied" : `Copy ${label}`}>
       <button aria-label={`Copy ${label}`} onClick={(e) => { e.preventDefault(); navigator.clipboard?.writeText(value); setDone(true); window.setTimeout(() => setDone(false), 1400); }}
-        className="press grid size-6 place-items-center rounded text-muted-2 hover:text-fg">
+        className="press grid size-8 place-items-center rounded-md text-muted-2 hover:bg-surface-2 hover:text-fg">
         {done ? <Check className="pop size-3.5 text-positive" /> : <Copy className="size-3.5" />}
       </button>
     </Tooltip>
@@ -70,7 +75,7 @@ function CopyButton({ value, label }: { value: string; label: string }) {
 function IconLink({ href, label, children }: { href: string; label: string; children: ReactNode }) {
   return (
     <Tooltip content={label}>
-      <a href={href} target="_blank" rel="noreferrer noopener" aria-label={label} className="press grid size-6 place-items-center rounded text-muted-2 hover:text-fg">{children}</a>
+      <a href={href} target="_blank" rel="noreferrer noopener" aria-label={label} className="press grid size-8 place-items-center rounded-md text-muted-2 hover:bg-surface-2 hover:text-fg">{children}</a>
     </Tooltip>
   );
 }
@@ -90,7 +95,7 @@ function Header({ l, now }: { l: Launch; now: number }) {
           <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-2 text-[13px] text-muted">
             <span className="inline-flex items-center gap-1.5">by
               <Tooltip content={<span><span className="block font-medium text-fg">Creator (public dev wallet)</span><span className="font-mono">{l.creator}</span></span>}>
-                <a href={HAS_EXPLORER ? explorerAddress(l.creator) : undefined} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1.5 text-fg hover:underline"><Identicon address={l.creator} size={14} /><span className="font-mono">{short(l.creator)}</span></a>
+                <a href={HAS_EXPLORER ? explorerAddress(l.creator) : undefined} target="_blank" rel="noreferrer" className="inline-flex min-h-8 items-center gap-1.5 text-fg hover:underline"><Identicon address={l.creator} size={14} /><span className="font-mono">{short(l.creator)}</span></a>
               </Tooltip>
             </span>
             <AgeLabel ms={l.createdAt} now={now} />
@@ -308,7 +313,7 @@ function Tile({ icon, title, src, tip, children, border, top }: { icon: ReactNod
       <div className="mb-3 flex items-center justify-between">
         <Tooltip content={tip}><span tabIndex={0} className="label inline-flex cursor-default items-center gap-1.5 [&>svg]:size-3.5">{icon}{title}</span></Tooltip>
         <Tooltip content={src === "on-chain" ? "Read straight from the contracts." : "From the Par indexer, which follows funding and token transfers."}>
-          <span tabIndex={0} className="font-mono text-[10.5px] text-muted-2">{src}</span>
+          <span tabIndex={0} className="font-mono text-[11px] text-muted-2">{src}</span>
         </Tooltip>
       </div>
       {children}
@@ -398,7 +403,7 @@ function ActionPanel({ l, now }: { l: Launch; now: number }) {
   const panelTitle = st === "sale" ? "Commit to the sale" : saleOver ? "Sale closed" : st === "ramp" ? "Trading opened" : l.state === "failed" ? "Sale failed" : "Trade";
 
   return (
-    <Frame className="bg-[#0a1715]/90 backdrop-blur">
+    <Frame className="bg-bg/90 backdrop-blur">
       <div className="flex items-center justify-between border-b border-line px-5 py-3.5">
         <span className="label">{panelTitle}</span>
         {st === "ramp" && <span className="inline-flex items-center gap-1.5 text-[12px] text-brand"><span className="live-dot size-1.5 rounded-full bg-brand" />fee {feePct(feeAt(l, now))}</span>}

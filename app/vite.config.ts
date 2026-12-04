@@ -29,7 +29,7 @@ export default defineConfig({
         theme_color: "#06100e",
         background_color: "#06100e",
         display: "standalone",
-        orientation: "portrait",
+        id: "/app",
         start_url: "/app",
         scope: "/",
         categories: ["finance"],

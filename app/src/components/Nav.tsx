@@ -71,7 +71,7 @@ export function MobileTop({ onSearch }: { onSearch: () => void }) {
   return (
     <header className="pt-safe sticky top-0 z-40 border-b border-line bg-bg/80 backdrop-blur-md md:hidden">
       <div className="flex h-14 items-center justify-between px-4">
-        <NavLink to="/" className="flex items-center gap-2" aria-label="About Par"><ParMark size={26} /><span className="text-[16px] font-semibold tracking-[-0.02em]">Par</span></NavLink>
+        <NavLink to="/" className="flex h-10 items-center gap-2" aria-label="About Par"><ParMark size={26} /><span className="text-[16px] font-semibold tracking-[-0.02em]">Par</span></NavLink>
         <div className="flex items-center gap-2">
           <button onClick={onSearch} className="press grid size-10 place-items-center rounded-full text-muted hover:text-fg" aria-label="Search"><Search className="size-[18px]" /></button>
           <button onClick={openPicker} className="press flex h-9 items-center gap-2 rounded-full bg-fg px-3.5 text-[13px] font-medium text-bg">

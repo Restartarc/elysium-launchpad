@@ -26,7 +26,7 @@ export function HowSteps() {
   const [step, setStep] = useState(0);
   const [pinned, setPinned] = useState(true);
   useEffect(() => {
-    const mq = window.matchMedia("(min-width: 1024px) and (prefers-reduced-motion: no-preference)");
+    const mq = window.matchMedia("(min-width: 1024px) and (min-height: 700px) and (prefers-reduced-motion: no-preference)");
     const sync = () => setPinned(mq.matches);
     sync(); mq.addEventListener("change", sync);
     const onScroll = () => {
@@ -166,14 +166,14 @@ function ClearStep() {
       <div className="relative mt-5 flex h-48 items-end gap-2.5" role="img" aria-label={`Every wallet pays ${smallNum(price)} HYPE per token`}>
         {bars.map((b) => (
           <div key={b.w} className="flex flex-1 flex-col items-center gap-1.5">
-            <span className={`font-mono text-[10.5px] tabular ${b.me ? "text-brand-2" : "text-muted-2"}`}>{num((b.a / total) * SUPPLY, 1)}</span>
+            <span className={`font-mono text-[11px] tabular ${b.me ? "text-brand-2" : "text-muted-2"}`}>{num((b.a / total) * SUPPLY, 1)}</span>
             <div className={`w-full rounded-md transition-[height] duration-500 ease-[var(--ease-out-quart)] ${b.me ? "bg-brand/30 ring-1 ring-brand/60" : "bg-surface-2"}`} style={{ height: `${(b.a / max) * 120}px` }} />
             <div className="h-[4px] w-full rounded-full bg-brand shadow-[0_0_12px_var(--color-brand)]" />
-            <span className={`font-mono text-[10.5px] ${b.me ? "text-fg" : "text-muted-2"}`}>{b.w}</span>
+            <span className={`font-mono text-[11px] ${b.me ? "text-fg" : "text-muted-2"}`}>{b.w}</span>
           </div>
         ))}
       </div>
-      <p className="mt-2 text-[12px] text-muted-2">Bars: HYPE committed · numbers: tokens received · orange line: the one price everyone pays</p>
+      <p className="mt-2 text-[12px] text-muted-2">Bars: HYPE committed · numbers: tokens received · mint line: the one price everyone pays</p>
       <label htmlFor="your-commit" className="mt-5 flex items-center justify-between text-[13.5px]"><span className="text-muted">Your commitment</span><span className="font-mono tabular text-fg">{mine} HYPE</span></label>
       <input id="your-commit" type="range" min={1} max={100} value={mine} onChange={(e) => setMine(Number(e.target.value))}
         className="mt-2 h-1.5 w-full cursor-pointer appearance-none rounded-full accent-[var(--color-brand)]"

@@ -142,7 +142,7 @@ export default function Create() {
             </div>
             <div className="space-y-5 px-5 pb-6 sm:px-6">
               <div><FieldHead label="Description" right="Optional" htmlFor="c-desc" /><textarea id="c-desc" className={`${input} h-24 resize-none py-3`} maxLength={280} value={f.description} onChange={(e) => set("description", e.target.value)} placeholder="What it is, in a line or two." /></div>
-              <div className="grid gap-4 sm:grid-cols-3">
+              <div className="grid gap-4 xl:grid-cols-3">
                 <div><FieldHead label="X" right="Optional" htmlFor="c-x" /><IconInput id="c-x" icon={<XLogo size={14} />} value={f.x} onChange={(v) => set("x", v)} placeholder="https://x.com/…" /></div>
                 <div><FieldHead label="Telegram" right="Optional" htmlFor="c-tg" /><IconInput id="c-tg" icon={<TelegramLogo size={15} />} value={f.telegram} onChange={(v) => set("telegram", v)} placeholder="https://t.me/…" /></div>
                 <div><FieldHead label="Website" right="Optional" htmlFor="c-web" /><IconInput id="c-web" icon={<Globe className="size-4" />} value={f.website} onChange={(v) => set("website", v)} placeholder="https://…" /></div>
