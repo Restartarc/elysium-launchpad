@@ -19,7 +19,7 @@ const toneCls: Record<Tone, string> = {
 export function Badge({ icon, value, tone = "neutral", tip, label }: { icon: ReactNode; value?: ReactNode; tone?: Tone; tip: ReactNode; label: string }) {
   return (
     <Tooltip content={tip}>
-      <span tabIndex={0} aria-label={label} className={`press inline-flex h-[22px] cursor-default items-center gap-1 rounded-md border px-1.5 text-[11.5px] font-medium tabular leading-none ${toneCls[tone]}`}>
+      <span tabIndex={0} aria-label={label} className={`press inline-flex h-[22px] shrink-0 cursor-default items-center gap-1 whitespace-nowrap rounded-md border px-1.5 text-[11.5px] font-medium tabular leading-none ${toneCls[tone]}`}>
         <span className="text-[13px] [&>svg]:size-[13px]">{icon}</span>
         {value !== undefined && <span>{value}</span>}
       </span>

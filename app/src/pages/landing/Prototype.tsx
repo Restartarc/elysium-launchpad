@@ -52,19 +52,19 @@ function Row({ l, now, i }: { l: Launch; now: number; i: number }) {
   const st = stateAt(l, now);
   return (
     <Link to={`/app/t/${l.id}`} style={{ "--i": i } as React.CSSProperties}
-      className="rise group grid grid-cols-[minmax(0,1fr)_auto] items-center gap-4 border-b border-line px-4 py-3.5 transition-colors last:border-b-0 hover:bg-surface sm:grid-cols-[minmax(0,1fr)_90px_120px_110px] sm:px-5">
+      className="rise group grid grid-cols-[minmax(0,1fr)_auto] items-center gap-4 border-b border-line px-4 py-3.5 transition-colors last:border-b-0 hover:bg-surface lg:grid-cols-[minmax(0,1fr)_90px_120px_110px] sm:px-5">
       <div className="flex min-w-0 items-center gap-3.5">
         <TokenAvatar l={l} size={40} now={now} />
         <div className="min-w-0 space-y-1.5">
-          <div className="flex items-baseline gap-2 truncate"><span className="truncate text-[15px]">{l.name}</span><span className="text-[12.5px] text-muted-2">{l.symbol}</span></div>
+          <div className="flex min-w-0 items-baseline gap-2"><span className="truncate text-[15px]">{l.name}</span><span className="shrink-0 text-[12.5px] text-muted-2">{l.symbol}</span></div>
           <div className="flex flex-wrap gap-1"><SaleBadge l={l} now={now} /><RampBadge l={l} now={now} /><ParBadge l={l} now={now} /><DevLinkedBadge l={l} /><span className="hidden sm:contents"><Top10Badge l={l} /><TaxBadge l={l} /></span></div>
         </div>
       </div>
-      <div className="hidden items-center gap-1.5 text-[13.5px] sm:flex"><HypeLogo size={16} />HYPE</div>
-      <div className="hidden justify-end sm:flex">
+      <div className="hidden items-center gap-1.5 text-[13.5px] lg:flex"><HypeLogo size={16} />HYPE</div>
+      <div className="hidden justify-end lg:flex">
         {st === "sale" ? <span className="block h-1.5 w-[110px] overflow-hidden rounded-full bg-surface-2"><span className="block h-full rounded-full bg-brand transition-[width] duration-700" style={{ width: `${Math.min(100, (l.committed / (l.maxRaise || l.committed * 1.4)) * 100)}%` }} /></span> : <Sparkline candles={l.candles} width={110} height={30} />}
       </div>
-      <div className="text-right">
+      <div className="shrink-0 whitespace-nowrap text-right">
         {st === "sale" ? <><div className="text-[14.5px] tabular">{hype(l.committed)}</div><div className="text-[12px] text-brand-2">committed</div></>
           : <><div className="text-[14.5px] tabular">{usd(l.mcapUsd)}</div><div className={`text-[12px] tabular ${l.change24h >= 0 ? "text-positive" : "text-negative"}`}>{signedPct(l.change24h)}</div></>}
       </div>

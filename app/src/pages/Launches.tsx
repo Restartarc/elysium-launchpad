@@ -125,7 +125,7 @@ function Trending({ items, now }: { items: Launch[]; now: number }) {
 
 function Creator({ l, now }: { l: Launch; now: number }) {
   return (
-    <span className="inline-flex items-center gap-1.5 text-[12.5px] text-muted">
+    <span className="inline-flex items-center gap-1.5 whitespace-nowrap text-[12.5px] text-muted">
       <Tooltip content={<span><span className="block font-medium">Creator</span><span className="font-mono text-muted">{l.creator}</span></span>}>
         <span tabIndex={0} className="inline-flex items-center gap-1.5"><Identicon address={l.creator} size={13} /><span className="font-mono">{short(l.creator, 4)}</span></span>
       </Tooltip>
@@ -154,17 +154,17 @@ function TokenTable({ rows, now }: { rows: Launch[]; now: number }) {
         const st = stateAt(l, now);
         return (
           <Link role="row" key={l.id} to={`/app/t/${l.id}`} style={{ "--i": Math.min(i, 12) } as React.CSSProperties}
-            className="rise group grid grid-cols-[minmax(0,1fr)_auto] items-center gap-4 border-b border-line px-3 py-3.5 transition-colors hover:bg-surface lg:grid-cols-[minmax(0,1fr)_110px_140px_120px]">
-            <div role="cell" className="flex min-w-0 items-center gap-4">
+            className="rise group grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 border-b border-line px-1 py-3.5 sm:gap-4 sm:px-3 transition-colors hover:bg-surface lg:grid-cols-[minmax(0,1fr)_110px_140px_120px]">
+            <div role="cell" className="flex min-w-0 items-center gap-3 sm:gap-4">
               <TokenAvatar l={l} now={now} />
               <div className="min-w-0 space-y-1.5">
-                <div className="flex items-baseline gap-2 truncate"><span className="truncate text-[16px] tracking-[-0.01em]">{l.name}</span><span className="text-[13px] text-muted-2">{l.symbol}</span>{l.sample && <SampleTag />}</div>
+                <div className="flex min-w-0 items-baseline gap-2"><span className="max-w-full shrink-0 truncate text-[16px] tracking-[-0.01em]">{l.name}</span><span className="min-w-0 truncate text-[13px] text-muted-2">{l.symbol}</span>{l.sample && <span className="shrink-0 self-center max-sm:hidden"><SampleTag /></span>}</div>
                 <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1.5"><Creator l={l} now={now} /><RowBadges l={l} now={now} /></div>
               </div>
             </div>
             <div role="cell" className="hidden items-center gap-2 text-[14px] lg:flex"><HypeLogo size={18} />HYPE</div>
             <div role="cell" className="hidden justify-end lg:flex">{st === "sale" ? <SaleBar l={l} /> : <Sparkline candles={l.candles} />}</div>
-            <div role="cell" className="text-right">
+            <div role="cell" className="shrink-0 whitespace-nowrap text-right">
               {st === "sale" ? (<><div className="text-[15px] tabular">{hype(l.committed)}</div><div className="text-[12px] text-brand">committed</div></>)
                 : (<><div className="text-[15px] tabular">{usd(l.mcapUsd)}</div><div className={`text-[12px] tabular ${l.change24h >= 0 ? "text-positive" : "text-negative"}`}>{signedPct(l.change24h)}</div></>)}
             </div>
@@ -198,24 +198,25 @@ function SaleBar({ l }: { l: Launch }) {
 
 function TokenGrid({ rows, now }: { rows: Launch[]; now: number }) {
   return (
-    <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+    <div className="mt-6 grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
       {rows.map((l, i) => {
         const st = stateAt(l, now);
         return (
           <Link key={l.id} to={`/app/t/${l.id}`} style={{ "--i": Math.min(i, 12) } as React.CSSProperties} className="rise lift block">
-            <Frame className="h-full bg-bg/60 p-4 transition-colors hover:bg-surface">
+            <Frame className="h-full overflow-hidden bg-bg/60 p-4 transition-colors hover:bg-surface sm:p-5">
               <div className="flex items-start gap-3">
                 <TokenAvatar l={l} size={52} now={now} />
                 <div className="min-w-0 flex-1">
-                  <div className="flex items-baseline gap-2 truncate"><span className="truncate text-[16px]">{l.name}</span><span className="text-[13px] text-muted-2">{l.symbol}</span></div>
-                  <div className="mt-1"><Creator l={l} now={now} /></div>
+                  <div className="line-clamp-2 break-words text-[16px] leading-tight">{l.name}</div>
+                  <div className="mt-0.5 truncate text-[12.5px] text-muted-2">{l.symbol}</div>
+                  <div className="mt-1.5"><Creator l={l} now={now} /></div>
                 </div>
-                <div className="text-right">
+                <div className="shrink-0 text-right">
                   <div className="text-[15px] tabular">{st === "sale" ? hype(l.committed) : usd(l.mcapUsd)}</div>
                   <div className={`text-[12px] tabular ${st === "sale" ? "text-brand" : l.change24h >= 0 ? "text-positive" : "text-negative"}`}>{st === "sale" ? "committed" : signedPct(l.change24h)}</div>
                 </div>
               </div>
-              <div className="mt-4 flex h-[38px] items-end">{st === "sale" ? <div className="w-full [&>span]:w-full"><SaleBar l={l} /></div> : <Sparkline candles={l.candles} width={320} height={38} />}</div>
+              <div className="mt-4 flex h-[38px] items-end">{st === "sale" ? <div className="w-full [&>span]:w-full"><SaleBar l={l} /></div> : <Sparkline candles={l.candles} width={320} height={38} fluid />}</div>
               <div className="mt-3"><RowBadges l={l} now={now} /></div>
             </Frame>
           </Link>
