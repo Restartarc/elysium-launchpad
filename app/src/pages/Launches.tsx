@@ -3,7 +3,7 @@ import { ChevronLeft, ChevronRight, FlaskConical, Flame, LayoutGrid, List, Rocke
 import { useMemo, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { AgeLabel, DevBadge, DevLinkedBadge, DevSoldBadge, HoldersBadge, LockBadge, PairChips, ParBadge, RampBadge, SaleBadge, TaxBadge, Top10Badge, TokenAvatar } from "../components/Badges";
-import { Frame, Joint } from "../components/Frame";
+import { Frame } from "../components/Frame";
 import { HypeLogo } from "../components/icons";
 import { Identicon } from "../components/Identicon";
 import { Sparkline } from "../components/Sparkline";
@@ -20,7 +20,7 @@ const TABS: { id: Sort; label: string }[] = [
 ];
 
 export function Launches() {
-  const { launches, now, sample, loading, error } = useData();
+  const { launches, now, loading, error } = useData();
   const [sort, setSort] = useState<Sort>("mcap");
   const [view, setView] = useState<"list" | "grid">(() => { try { return (localStorage.getItem("par.view") as "list" | "grid") || "list"; } catch { return "list"; } });
   const setViewSaved = (v: "list" | "grid") => { setView(v); try { localStorage.setItem("par.view", v); } catch {} };
@@ -56,12 +56,6 @@ export function Launches() {
         <Link to="/app/launch" className="btn-brand press hidden h-11 shrink-0 items-center gap-2 rounded-full px-5 text-[14px] font-medium sm:inline-flex"><Rocket className="size-4" />Launch a token</Link>
       </header>
 
-      {sample && (
-        <div className="rise mt-6 flex gap-3 border-l-2 border-warning/80 py-1 pl-4 text-[13.5px] leading-relaxed text-muted" style={{ "--i": 1 } as React.CSSProperties}>
-          <FlaskConical className="mt-0.5 size-4 shrink-0 text-warning" />
-          <p><span className="text-fg">Sample mode.</span> No Par factory is live on this network yet, so real Elysium coins stand in. Their names, images, prices and charts are real, from GeckoTerminal; their sale states and fairness figures are illustrative, and they were not launched through Par.</p>
-        </div>
-      )}
       {error && <p className="mt-6 text-[14px] text-negative">Couldn't load launches: {error}</p>}
 
       <Trending items={trending} now={now} />
@@ -111,8 +105,6 @@ function Trending({ items, now }: { items: Launch[]; now: number }) {
           return (
             <Link key={l.id} to={`/app/t/${l.id}`} className="lift group w-[168px] shrink-0 snap-start sm:w-[204px]">
               <div className="relative aspect-square">
-                <Joint x="left" y="top" arms={["down", "right"]} /><Joint x="right" y="top" arms={["down", "left"]} />
-                <Joint x="left" y="bottom" arms={["up", "right"]} /><Joint x="right" y="bottom" arms={["up", "left"]} />
                 <TokenImage src={l.image} symbol={l.symbol} seed={l.token} alt={l.name} className="size-full border border-line text-[40px] transition-[filter] duration-300 group-hover:brightness-110" />
                 <span className="absolute bottom-2 right-2"><PairChips l={l} now={now} chip={20} /></span>
               </div>

@@ -3,7 +3,6 @@ import { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { ParMark } from "../../brand";
 import { DevLinkedBadge, ParBadge, RampBadge, SaleBadge, TaxBadge, Top10Badge, TokenAvatar } from "../../components/Badges";
-import { Joint } from "../../components/Frame";
 import { HypeLogo } from "../../components/icons";
 import { Sparkline } from "../../components/Sparkline";
 import { Tabs } from "../../components/Tabs";
@@ -31,8 +30,6 @@ export function Prototype() {
       <div className="relative mx-auto max-w-[960px]">
         <div aria-hidden="true" className="pointer-events-none absolute -inset-x-10 -inset-y-8 rounded-[40px] bg-[radial-gradient(60%_60%_at_50%_40%,rgb(151_252_227/0.16),transparent_70%)]" />
         <div className="relative border border-line bg-bg/85 backdrop-blur-sm">
-          <Joint x="left" y="top" arms={["up", "left"]} /><Joint x="right" y="top" arms={["up", "right"]} />
-          <Joint x="left" y="bottom" arms={["down", "left"]} /><Joint x="right" y="bottom" arms={["down", "right"]} />
           <div className="flex items-center justify-between border-b border-line px-4 py-3 sm:px-5">
             <span className="inline-flex items-center gap-2"><ParMark size={18} /><span className="label !text-muted">Launches board</span></span>
             <span className="label"><span className="max-sm:hidden">Live prototype · </span>sample data</span>

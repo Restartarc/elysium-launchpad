@@ -12,7 +12,7 @@ import { Frame } from "./Frame";
 import { Identicon } from "./Identicon";
 
 /** Modal: centred card on desktop, bottom sheet on mobile. Escape and backdrop close it; focus moves in. */
-export function Modal({ open, onClose, title, children }: { open: boolean; onClose: () => void; title: string; children: ReactNode }) {
+export function Modal({ open, onClose, title, children, wide = false }: { open: boolean; onClose: () => void; title: string; children: ReactNode; wide?: boolean }) {
   const box = useRef<HTMLDivElement>(null);
   useEffect(() => {
     if (!open) return;
@@ -27,8 +27,8 @@ export function Modal({ open, onClose, title, children }: { open: boolean; onClo
   return createPortal(
     <div className="fixed inset-0 z-[90] flex items-end justify-center sm:items-start sm:pt-[12vh]" role="dialog" aria-modal="true" aria-label={title}>
       <div className="fade absolute inset-0 bg-black/60 backdrop-blur-sm" onClick={onClose} />
-      <div ref={box} className="pb-safe relative w-full max-w-[440px] animate-[sheet_.32s_var(--ease-out-quart)] sm:animate-[pop_.18s_var(--ease-out-quart)]">
-        <Frame className="rounded-t-2xl bg-[#14110e] sm:rounded-none">{children}</Frame>
+      <div ref={box} className={`pb-safe relative w-full ${wide ? "max-w-[600px]" : "max-w-[440px]"} animate-[sheet_.32s_var(--ease-out-quart)] sm:animate-[pop_.18s_var(--ease-out-quart)]`}>
+        <Frame className="rounded-t-2xl bg-bg shadow-[0_40px_120px_-30px_rgb(0_0_0/0.9)] sm:rounded-none">{children}</Frame>
       </div>
     </div>,
     document.body,
@@ -93,30 +93,37 @@ export function SearchPalette({ open, onClose }: { open: boolean; onClose: () =>
   }, [q, launches]);
   const go = (id: string) => { onClose(); nav(`/app/t/${id}`); };
   return (
-    <Modal open={open} onClose={onClose} title="Search launches">
-      <div className="flex items-center gap-3 border-b border-line px-4">
-        <Search className="size-4 text-muted-2" />
+    <Modal open={open} onClose={onClose} title="Search launches" wide>
+      <label className="flex h-16 items-center gap-3 border-b border-line px-5">
+        <Search className="size-[18px] shrink-0 text-muted-2" />
         <input value={q} onChange={(e) => { setQ(e.target.value); setI(0); }} placeholder="Search by name, ticker or address"
           onKeyDown={(e) => {
             if (e.key === "ArrowDown") { e.preventDefault(); setI((x) => Math.min(x + 1, results.length - 1)); }
             if (e.key === "ArrowUp") { e.preventDefault(); setI((x) => Math.max(x - 1, 0)); }
             if (e.key === "Enter" && results[i]) go(results[i].id);
           }}
-          className="h-14 flex-1 bg-transparent text-[15px] outline-none placeholder:text-muted-2" aria-label="Search launches" />
-        <kbd className="rounded border border-line-strong px-1.5 font-mono text-[10px] text-muted-2">esc</kbd>
-      </div>
-      <ul className="max-h-[50vh] overflow-y-auto p-2">
+          className="h-full min-w-0 flex-1 bg-transparent text-[16px] outline-none placeholder:text-muted-2" aria-label="Search launches" />
+        <kbd className="grid h-6 shrink-0 place-items-center rounded-md border border-line-strong px-2 font-mono text-[11px] text-muted-2">esc</kbd>
+      </label>
+      <div className="flex items-center justify-between px-5 pb-1 pt-3.5"><span className="label">{q.trim() ? `${results.length} match${results.length === 1 ? "" : "es"}` : "Launches"}</span></div>
+      <ul className="max-h-[min(52vh,420px)] overflow-y-auto px-2 pb-2" role="listbox" aria-label="Results">
         {results.map((l, k) => (
-          <li key={l.id}>
-            <button onMouseEnter={() => setI(k)} onClick={() => go(l.id)} className={`flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-left transition-colors ${k === i ? "bg-surface-2" : ""}`}>
-              <TokenImage src={l.image} symbol={l.symbol} seed={l.token} className="size-8 rounded-md border border-line" />
-              <span className="flex-1 truncate text-[14px]">{l.name} <span className="text-muted-2">{l.symbol}</span></span>
-              <span className="tabular text-[13px] text-muted">{stateAt(l, now) === "sale" ? "In sale" : usd(l.mcapUsd)}</span>
+          <li key={l.id} role="option" aria-selected={k === i}>
+            <button onMouseEnter={() => setI(k)} onClick={() => go(l.id)} className={`flex w-full items-center gap-3.5 rounded-lg px-3 py-2.5 text-left transition-colors ${k === i ? "bg-surface-2" : ""}`}>
+              <TokenImage src={l.image} symbol={l.symbol} seed={l.token} className="size-9 shrink-0 rounded-lg border border-line" />
+              <span className="min-w-0 flex-1 truncate text-[15px]">{l.name} <span className="text-muted-2">{l.symbol}</span></span>
+              {stateAt(l, now) === "sale"
+                ? <span className="shrink-0 rounded-full border border-brand/40 px-2 py-0.5 text-[12px] text-brand">In sale</span>
+                : <span className="shrink-0 tabular text-[14px] text-muted">{usd(l.mcapUsd)}</span>}
             </button>
           </li>
         ))}
-        {!results.length && <li className="px-3 py-6 text-center text-[14px] text-muted">No launches match “{q}”.</li>}
+        {!results.length && <li className="px-3 py-10 text-center text-[14px] text-muted">No launches match “{q}”.</li>}
       </ul>
+      <div className="flex items-center gap-4 border-t border-line px-5 py-3 font-mono text-[11px] text-muted-2 max-sm:hidden">
+        <span className="inline-flex items-center gap-1.5"><kbd className="rounded border border-line-strong px-1.5">↑</kbd><kbd className="rounded border border-line-strong px-1.5">↓</kbd>move</span>
+        <span className="inline-flex items-center gap-1.5"><kbd className="rounded border border-line-strong px-1.5">↵</kbd>open</span>
+      </div>
     </Modal>
   );
 }

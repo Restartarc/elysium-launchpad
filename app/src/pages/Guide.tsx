@@ -1,7 +1,7 @@
 import { ArrowRight, ChefHat, Lock, Percent } from "lucide-react";
 import type { ReactNode } from "react";
 import { Link } from "react-router-dom";
-import { Frame, Headline, Joint } from "../components/Frame";
+import { Frame, Headline } from "../components/Frame";
 import { EqualPrice, LinkedWallets, RampDown } from "../components/icons";
 
 export const STEPS: { title: string; icon: ReactNode; body: string; chain: string }[] = [
@@ -28,7 +28,6 @@ export default function Guide() {
         <ol>
           {STEPS.map((s, i) => (
             <li key={s.title} style={{ "--i": i } as React.CSSProperties} className="rise relative grid gap-5 border-b border-line px-5 py-10 last:border-b-0 sm:px-10 md:grid-cols-12">
-              {i > 0 && <><Joint x="left" y="top" arms={["left", "right", "down"]} /><Joint x="right" y="top" arms={["left", "right", "down"]} /></>}
               <div className="md:col-span-5">
                 <span className="grid size-9 place-items-center border border-line-strong font-mono text-[12px] text-muted">{String(i + 1).padStart(2, "0")}</span>
                 <h2 className="mt-4 flex items-center gap-2.5 text-[24px] tracking-[-0.02em]"><span className="text-brand [&>svg]:size-5">{s.icon}</span>{s.title}</h2>

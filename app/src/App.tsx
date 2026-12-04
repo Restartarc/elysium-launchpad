@@ -29,8 +29,10 @@ function Shell() {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") { e.preventDefault(); setSearch((s) => !s); }
       if (e.key === "/" && !(e.target as HTMLElement).closest("input,textarea")) { e.preventDefault(); setSearch(true); }
     };
+    const onOpen = () => setSearch(true);
     window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
+    window.addEventListener("par:search", onOpen);
+    return () => { window.removeEventListener("keydown", onKey); window.removeEventListener("par:search", onOpen); };
   }, []);
   // the marketing site at "/" has its own top bar and no app chrome
   if (!pathname.startsWith("/app")) {
@@ -42,7 +44,7 @@ function Shell() {
           <Suspense fallback={<div className="min-h-svh" />}>
             <Routes>
               <Route path="/" element={<Landing />} />
-              <Route path="*" element={<main className="relative z-[1]"><NotFound /></main>} />
+              <Route path="*" element={<main className="relative z-[1]"><NotFound site /></main>} />
             </Routes>
           </Suspense>
         </ErrorBoundary>

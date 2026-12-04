@@ -465,8 +465,8 @@ function AmountInput({ value, onChange, unit, unitIcon, chips, label }: { value:
           className="w-full min-w-0 bg-transparent text-[30px] tabular tracking-[-0.02em] outline-none placeholder:text-muted-2" />
         <span className="inline-flex shrink-0 items-center gap-1.5 text-[17px]">{unitIcon}{unit}</span>
       </div>
-      <div className="mt-3 flex gap-1.5">
-        {chips.map((c) => <button key={c.label} type="button" onClick={() => onChange(c.value)} className="press h-7 rounded-full border border-line-strong px-2.5 text-[12px] text-muted hover:border-fg/30 hover:text-fg">{c.label}</button>)}
+      <div className="mt-3 flex flex-wrap gap-2">
+        {chips.map((c) => <button key={c.label} type="button" onClick={() => onChange(c.value)} className="press h-8 min-w-12 rounded-full border border-line-strong px-3.5 text-[13px] tabular text-muted transition-colors hover:border-fg/30 hover:text-fg">{c.label}</button>)}
       </div>
     </div>
   );
@@ -484,10 +484,10 @@ export function CommitForm({ l, pos, busy, onCommit }: { l: Launch; pos: ReturnT
     <form className="space-y-4" onSubmit={(e) => { e.preventDefault(); if (amt > 0) onCommit(v); }}>
       <AmountInput label="You commit" value={v} onChange={setV} unit="HYPE" unitIcon={<HypeLogo size={18} />}
         chips={[{ label: "1", value: "1" }, { label: "5", value: "5" }, { label: "25", value: "25" }, ...(bal ? [{ label: "Max", value: String(Math.max(0, Math.floor((bal - 0.01) * 1000) / 1000)) }] : [])]} />
-      <dl className="space-y-1.5 text-[13.5px]">
-        <div className="flex justify-between"><dt className="text-muted">Clearing price if it closed now</dt><dd className="tabular">{total ? smallNum(accepted / saleSupply) : "—"} HYPE</dd></div>
-        <div className="flex justify-between"><dt className="text-muted">Your tokens if it closed now</dt><dd className="tabular">{est ? num(est) : "—"}</dd></div>
-        {l.maxRaise > 0 && total > l.maxRaise && <div className="flex justify-between"><dt className="text-muted">Refunded to you at close</dt><dd className="tabular">{hype(((pos?.committed ?? 0) + amt) * (1 - l.maxRaise / total))}</dd></div>}
+      <dl className="space-y-2 px-1 text-[13.5px]">
+        <div className="flex justify-between gap-4"><dt className="text-muted">Clearing price if it closed now</dt><dd className="whitespace-nowrap text-right tabular">{total ? smallNum(accepted / saleSupply) : "—"} HYPE</dd></div>
+        <div className="flex justify-between gap-4"><dt className="text-muted">Your tokens if it closed now</dt><dd className="whitespace-nowrap text-right tabular">{est ? num(est) : "—"}</dd></div>
+        {l.maxRaise > 0 && total > l.maxRaise && <div className="flex justify-between gap-4"><dt className="text-muted">Refunded to you at close</dt><dd className="whitespace-nowrap text-right tabular">{hype(((pos?.committed ?? 0) + amt) * (1 - l.maxRaise / total))}</dd></div>}
       </dl>
       <ActionButton busy={busy} disabled={l.sample || amt <= 0} onClick={() => amt > 0 && onCommit(v)}>{amt > 0 ? `Commit ${v} HYPE` : "Enter an amount"}</ActionButton>
       <p className="text-[12px] leading-relaxed text-muted-2">Committing early or late gets the same price. Tokens are claimable when the fee ramp ends.</p>
@@ -515,10 +515,10 @@ function TradeForm({ l, now, pos, busy, onBuy, onSell }: { l: Launch; now: numbe
         chips={side === "buy"
           ? [{ label: "1", value: "1" }, { label: "5", value: "5" }, { label: "25", value: "25" }, ...(hypeBal ? [{ label: "Max", value: String(Math.max(0, Math.floor((hypeBal - 0.01) * 1000) / 1000)) }] : [])]
           : [25, 50, 75, 100].map((p) => ({ label: p === 100 ? "Max" : `${p}%`, value: tokenBal ? String(Math.floor(tokenBal * p) / 100) : "0" }))} />
-      <dl className="space-y-1.5 px-1 text-[13.5px]">
-        <div className="flex justify-between"><dt className="text-muted">You receive (est.)</dt><dd className="tabular">{out ? `${num(out)} ${side === "buy" ? l.symbol : "HYPE"}` : "—"}</dd></div>
-        <div className="flex justify-between"><dt className="text-muted">Swap fee</dt><dd className={`tabular ${st === "ramp" ? "text-brand" : ""}`}>{feePct(feeAt(l, now))}</dd></div>
-        <div className="flex justify-between"><dt className="text-muted">Price</dt><dd className="tabular">{smallNum(l.priceHype)} HYPE</dd></div>
+      <dl className="space-y-2 px-1 text-[13.5px]">
+        <div className="flex justify-between gap-4"><dt className="text-muted">You receive (est.)</dt><dd className="whitespace-nowrap text-right tabular">{out ? `${num(out)} ${side === "buy" ? l.symbol : "HYPE"}` : "—"}</dd></div>
+        <div className="flex justify-between gap-4"><dt className="text-muted">Swap fee</dt><dd className={`tabular ${st === "ramp" ? "text-brand" : ""}`}>{feePct(feeAt(l, now))}</dd></div>
+        <div className="flex justify-between gap-4"><dt className="text-muted">Price</dt><dd className="whitespace-nowrap text-right tabular">{smallNum(l.priceHype)} HYPE</dd></div>
       </dl>
       {st === "ramp" && <p className="rounded-lg bg-brand/[0.07] px-3 py-2.5 text-[13px] leading-relaxed text-muted"><span className="text-brand">Fee ramp active.</span> Buying now pays {feePct(feeAt(l, now))}; it falls to {feePct(l.floorFee)} in {countdown((l.openTime! + l.rampDuration * 1000 - now) / 1000)}.</p>}
       <ActionButton busy={busy} disabled={l.sample || amt <= 0} onClick={() => (side === "buy" ? onBuy(v) : onSell(v))}>{amt > 0 ? `${side === "buy" ? "Buy" : "Sell"} ${l.symbol}` : "Enter an amount"}</ActionButton>

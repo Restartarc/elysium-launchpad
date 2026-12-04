@@ -3,7 +3,6 @@ import { useEffect, useState, type ReactNode } from "react";
 import { Link } from "react-router-dom";
 import { ParMark } from "../brand";
 import { DevBadge, DevLinkedBadge, LockBadge, ParBadge, RampBadge, SaleBadge, TaxBadge, Top10Badge, TokenAvatar } from "../components/Badges";
-import { Joint } from "../components/Frame";
 import { ElysiumLogo, HypeLogo, UniswapLogo } from "../components/icons";
 import { useData } from "../data/store";
 import { stateAt } from "../data/types";
@@ -14,11 +13,10 @@ import { Prototype } from "./landing/Prototype";
 const scrollTo = (id: string) => document.getElementById(id)?.scrollIntoView({ behavior: "smooth", block: "start" });
 const NAV = [["how", "How it works"], ["fairness", "Fairness"], ["creators", "For creators"], ["faq", "FAQ"]] as const;
 
-/** A full-width band inside the framed column, with junctions where its top border meets the column edges. */
-function Band({ id, children, className = "", joints = true }: { id?: string; children: ReactNode; className?: string; joints?: boolean }) {
+/** A full-width band inside the framed column. */
+function Band({ id, children, className = "" }: { id?: string; children: ReactNode; className?: string }) {
   return (
     <section id={id} className={`relative scroll-mt-16 border-b border-line ${className}`}>
-      {joints && <><Joint className="max-sm:hidden" x="left" y="bottom" arms={["down", "up", "right"]} /><Joint className="max-sm:hidden" x="right" y="bottom" arms={["down", "up", "left"]} /></>}
       {children}
     </section>
   );
@@ -32,7 +30,6 @@ export default function Landing() {
       <div className="relative mx-auto w-full max-w-6xl bg-bg/55 sm:border-x sm:border-line">
         {/* header */}
         <header className="pt-safe sticky top-0 z-40 border-b border-line bg-bg/80 backdrop-blur-md">
-          <Joint className="max-sm:hidden" x="left" y="bottom" arms={["down", "up", "right"]} /><Joint className="max-sm:hidden" x="right" y="bottom" arms={["down", "up", "left"]} />
           <div className="relative flex h-16 items-center justify-between gap-4 px-4 sm:px-8">
             <Link to="/" className="flex items-center gap-2.5" aria-label="Par home"><ParMark size={28} /><span className="text-[17px] font-semibold tracking-[-0.02em]">Par</span></Link>
             <nav className="absolute left-1/2 hidden -translate-x-1/2 items-center gap-7 md:flex" aria-label="Sections">
@@ -130,8 +127,6 @@ function Fairness() {
       <SectionHead eyebrow="Fairness card" lead="Read a launch" rest="before you buy it." aside="Every launch carries the same badges: what the dev holds, where the tax goes, how far the price sits from par, and how much supply sits with wallets the dev funded. Red means look closer." />
       <div className="px-4 pb-16 sm:px-10">
         <div className="relative border border-line bg-bg/70">
-          <Joint x="left" y="top" arms={["up", "left"]} /><Joint x="right" y="top" arms={["up", "right"]} />
-          <Joint x="left" y="bottom" arms={["down", "left"]} /><Joint x="right" y="bottom" arms={["down", "right"]} />
           <div className="flex items-center justify-between border-b border-line px-4 py-3 sm:px-5"><span className="label">From the launches board</span><span className="label">Sample data</span></div>
           {picks.length === 0 && <div className="space-y-3 p-5">{[0, 1, 2].map((i) => <div key={i} className="skeleton h-14 rounded" />)}</div>}
           {picks.map((l) => {

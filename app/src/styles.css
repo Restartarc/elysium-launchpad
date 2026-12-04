@@ -37,6 +37,8 @@ body {
 ::selection { background: color-mix(in srgb, var(--color-brand) 40%, transparent); }
 * { scrollbar-width: thin; scrollbar-color: var(--color-line-strong) transparent; }
 :focus-visible { outline: 2px solid var(--color-brand); outline-offset: 2px; border-radius: 6px; }
+/* text fields show focus on their own border instead of a ring around them */
+input:not([type="range"]):not([type="checkbox"]):focus-visible, textarea:focus-visible { outline: none; }
 .tabular { font-variant-numeric: tabular-nums; }
 .label { font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--color-muted-2); }
 /* one container: equal margins, content on its edges (16px gutter on phones, 32px on tablets, max 1240) */
@@ -46,15 +48,6 @@ body {
 /* the "=" level: Par's signature indicator, two equal bars from the mark */
 .level { display: block; height: 6px; background: linear-gradient(var(--color-brand) 0 2px, transparent 2px 4px, color-mix(in srgb, var(--color-fg) 70%, transparent) 4px 6px); border-radius: 1px; }
 
-/* ---------------------------------------------------------------- junctions
-   A 1px point where two borders meet, with 7px arms. Place inside a positioned element:
-   <Joint at="tl" /> etc. Arms point along the borders that meet there. */
-.joint { position: absolute; width: 1px; height: 1px; background: color-mix(in srgb, var(--color-fg) 45%, transparent); z-index: 2; pointer-events: none; }
-.joint > i { position: absolute; background: inherit; display: block; }
-.joint > i.up { bottom: 100%; left: 0; width: 1px; height: 7px; }
-.joint > i.down { top: 100%; left: 0; width: 1px; height: 7px; }
-.joint > i.left { right: 100%; top: 0; height: 1px; width: 7px; }
-.joint > i.right { left: 100%; top: 0; height: 1px; width: 7px; }
 
 /* ---------------------------------------------------------------- surfaces */
 .dots {

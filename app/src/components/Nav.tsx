@@ -17,7 +17,7 @@ export const NAV = [
 
 const isActive = (to: string, path: string) => (to === "/app" ? path === "/app" || path.startsWith("/app/t/") : path.startsWith(to));
 
-/** Desktop: a floating rail on the left, framed with junctions, active item marked by a sliding bar. */
+/** Desktop: a floating rail on the left, framed, active item marked by a sliding bar. */
 export function Rail({ onSearch }: { onSearch: () => void }) {
   const { pathname } = useLocation();
   const { address, openPicker } = useWallet();
