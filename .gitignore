@@ -5,6 +5,8 @@ crytic-export/
 medusa-corpus/
 echidna-corpus/
 .env
+.env.*
+!.env*.example
 .tools/
 indexer/demo/.last_scenario
 *.sqlite

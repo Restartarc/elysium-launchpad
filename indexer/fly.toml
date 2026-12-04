@@ -1,0 +1,39 @@
+# Fly.io config for the indexer. From this folder:
+#   fly launch --no-deploy --copy-config --name <your-app-name>
+#   fly volumes create fairidx_data --size 1
+#   fly secrets set FAIRIDX_RPC=<your Elysium RPC URL>
+#   fly deploy --ha=false        # one machine: the SQLite index lives on its volume
+# Fill FAIRIDX_FACTORY and FAIRIDX_FROM_BLOCK below from `script/deploy-mainnet.sh env` first.
+
+app = "par-indexer"
+primary_region = "fra"
+
+[build]
+  dockerfile = "Dockerfile"
+
+[env]
+  FAIRIDX_FACTORY = ""          # LaunchFactory address from deployments/99901.json
+  FAIRIDX_FROM_BLOCK = ""       # fromBlock from deployments/99901.json
+  FAIRIDX_EXPLORER = "https://elysium.kinetiq.xyz/api"
+
+[mounts]
+  source = "fairidx_data"
+  destination = "/data"
+
+[http_service]
+  internal_port = 8799
+  force_https = true
+  auto_stop_machines = "off"    # it must keep syncing between requests
+  auto_start_machines = true
+  min_machines_running = 1
+
+  [[http_service.checks]]
+    method = "GET"
+    path = "/health"
+    interval = "30s"
+    timeout = "5s"
+    grace_period = "30s"
+
+[[vm]]
+  size = "shared-cpu-1x"
+  memory = "512mb"

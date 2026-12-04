@@ -1,0 +1,2 @@
+# Netlify and Cloudflare Pages: any path that isn't a real file (like /app/t/0x…) opens the app
+/*    /index.html   200

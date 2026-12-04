@@ -16,6 +16,9 @@ This fills in the fairness card's "indexer" tiles: dev-linked share, top-10 conc
 
 ## Run
 
+On a server: see [docs/hosting.md](../docs/hosting.md) (Docker, Fly.io, settings through `FAIRIDX_*` environment variables).
+
+
 **Local (anvil):** funding comes from scanning the blocks.
 
 ```bash
