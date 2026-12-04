@@ -119,6 +119,7 @@ export async function loadLaunch(addr: Address, created: { block: bigint; dev: A
     minRaise: Number(formatEther(cfg.minRaise as bigint)), maxRaise: Number(formatEther(cfg.maxRaise as bigint)),
     committed: Number(formatEther(total)), accepted: Number(formatEther(accepted)),
     totalSupply: supply, priceHype, priceUsd: priceHype * usd, mcapUsd: priceHype * usd * supply,
+    parHype: state === "live" && (cfg.saleSupply as bigint) > 0n ? Number(formatEther(accepted)) / Number(formatEther(cfg.saleSupply as bigint)) : undefined,
     change24h: candles.length > 1 ? ((candles[candles.length - 1][4] - candles[0][1]) / candles[0][1]) * 100 : 0,
     volume24h, volume1h, trades24h, holders: ix?.holders, committers: ix?.committers, liquidityUsd: 0, candles,
     fairness: {

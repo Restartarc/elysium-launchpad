@@ -58,6 +58,8 @@ export interface Launch {
   totalSupply: number;
   priceUsd: number;
   priceHype: number;
+  /** par: the clearing price every buyer paid in the sale (HYPE per token); unset until it clears */
+  parHype?: number;
   mcapUsd: number;
   change24h: number;
   volume24h: number;

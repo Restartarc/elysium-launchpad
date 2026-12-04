@@ -81,6 +81,16 @@ export function SaleBadge({ l, now }: { l: Launch; now: number }) {
     tip={tipTitle("Sale open", `Commit HYPE until the window closes. Everyone pays the same clearing price, whenever they commit. ${num(l.committed)} HYPE committed so far.`)} />;
 }
 
+/** Where the token trades relative to par, the one price everyone paid in the sale. */
+export function ParBadge({ l, now }: { l: Launch; now: number }) {
+  if (!l.parHype || !l.priceHype || stateAt(l, now) === "sale") return null;
+  const m = l.priceHype / l.parHype;
+  const tone: Tone = m >= 1 ? "good" : m >= 0.8 ? "warn" : "bad";
+  return <Badge label="Price against par" icon={<EqualPrice />} value={`${m >= 10 ? m.toFixed(0) : m.toFixed(2)}× par`} tone={tone}
+    tip={tipTitle("Price against par", `Par is the ${smallNumTip(l.parHype)} HYPE every buyer paid in the sale. The token now trades at ${m >= 10 ? m.toFixed(0) : m.toFixed(2)}× that.`)} />;
+}
+const smallNumTip = (n: number) => (n >= 0.01 ? n.toFixed(4) : n.toPrecision(3));
+
 export function UniformBadge() {
   return <Badge label="Uniform price" icon={<EqualPrice />} tone="neutral" tip={tipTitle("Uniform price", "Every buyer in the sale paid the same price, so being first earned nothing.")} />;
 }
@@ -121,15 +131,15 @@ export function PairChips({ l, now, chip = 16 }: { l: Launch; now: number; chip?
   return (
       <span className="flex items-center rounded-full bg-bg p-[2px] ring-1 ring-line-strong">
         <Tooltip content={tipTitle("HYPE pair", "Quoted and traded against native HYPE on Elysium.")}>
-          <span tabIndex={0} className="grid place-items-center rounded-full" style={{ width: chip, height: chip }}><HypeLogo size={chip} /></span>
+          <span tabIndex={0} aria-label="HYPE pair" className="grid place-items-center rounded-full" style={{ width: chip, height: chip }}><HypeLogo size={chip} /></span>
         </Tooltip>
         {st === "sale" ? (
           <Tooltip content={tipTitle("In sale", "Not trading yet. The pool opens on Uniswap v4 when the sale closes.")}>
-            <span tabIndex={0} className="-ml-1 grid place-items-center rounded-full bg-[#2a1608] text-brand ring-1 ring-bg" style={{ width: chip, height: chip }}><Hourglass style={{ width: chip * 0.62, height: chip * 0.62 }} /></span>
+            <span tabIndex={0} aria-label="In sale" className="-ml-1 grid place-items-center rounded-full bg-[#2a1608] text-brand ring-1 ring-bg" style={{ width: chip, height: chip }}><Hourglass style={{ width: chip * 0.62, height: chip * 0.62 }} /></span>
           </Tooltip>
         ) : (
           <Tooltip content={tipTitle("Trades on Uniswap v4", "Its pool is a Uniswap v4 pool with the Par fee-ramp hook, liquidity locked.")}>
-            <span tabIndex={0} className="-ml-1 grid place-items-center rounded-full bg-[#fff1f8] ring-1 ring-bg" style={{ width: chip, height: chip }}><UniswapLogo size={chip * 0.72} /></span>
+            <span tabIndex={0} aria-label="Trades on Uniswap v4" className="-ml-1 grid place-items-center rounded-full bg-[#fff1f8] ring-1 ring-bg" style={{ width: chip, height: chip }}><UniswapLogo size={chip * 0.72} /></span>
           </Tooltip>
         )}
       </span>

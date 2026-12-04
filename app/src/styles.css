@@ -19,8 +19,8 @@
   --color-positive: #2ee59d;
   --color-negative: #ff5470;
   --color-warning: #fbbf24;
-  --color-muted: color-mix(in srgb, #f4efe9 60%, #0c0a08);
-  --color-muted-2: color-mix(in srgb, #f4efe9 40%, #0c0a08);
+  --color-muted: color-mix(in srgb, #f4efe9 76%, #0c0a08); /* 7:1+ on the ground: body text */
+  --color-muted-2: color-mix(in srgb, #f4efe9 56%, #0c0a08); /* 4.5:1+ on the ground: labels */
   --color-line: color-mix(in srgb, #f4efe9 10%, #0c0a08);
   --color-line-strong: color-mix(in srgb, #f4efe9 18%, #0c0a08);
   --color-surface: color-mix(in srgb, #f4efe9 4%, #0c0a08);
@@ -42,6 +42,9 @@ body {
 .tabular { font-variant-numeric: tabular-nums; }
 .label { font-family: var(--font-mono); font-size: 11.5px; letter-spacing: 0.02em; color: var(--color-muted-2); }
 h1, h2, h3, .display { font-family: var(--font-display); font-weight: 500; }
+/* one container: equal margins, content on its edges (16px gutter on phones, 32px on tablets, max 1240) */
+.wrap { width: min(1240px, calc(100% - 32px)); margin-inline: auto; }
+@media (min-width: 640px) { .wrap { width: min(1240px, calc(100% - 64px)); } }
 .tabular, [class*="tabular"] { font-feature-settings: "tnum"; }
 /* the "=" level: Par's signature indicator, two equal bars from the mark */
 .level { display: block; height: 6px; background: linear-gradient(var(--color-brand) 0 2px, transparent 2px 4px, color-mix(in srgb, var(--color-fg) 70%, transparent) 4px 6px); border-radius: 1px; }

@@ -2,7 +2,7 @@ import { TokenImage } from "../components/TokenImage";
 import { ChevronLeft, ChevronRight, FlaskConical, Flame, LayoutGrid, List, Rocket, Users } from "lucide-react";
 import { useMemo, useRef, useState } from "react";
 import { Link } from "react-router-dom";
-import { AgeLabel, DevBadge, DevLinkedBadge, DevSoldBadge, HoldersBadge, LockBadge, PairChips, RampBadge, SaleBadge, TaxBadge, Top10Badge, TokenAvatar } from "../components/Badges";
+import { AgeLabel, DevBadge, DevLinkedBadge, DevSoldBadge, HoldersBadge, LockBadge, PairChips, ParBadge, RampBadge, SaleBadge, TaxBadge, Top10Badge, TokenAvatar } from "../components/Badges";
 import { Frame, Joint } from "../components/Frame";
 import { HypeLogo } from "../components/icons";
 import { Identicon } from "../components/Identicon";
@@ -120,7 +120,8 @@ function Trending({ items, now }: { items: Launch[]; now: number }) {
               {st === "sale" ? (
                 <div className="mt-0.5 flex items-baseline gap-2"><span className="text-[22px] tabular tracking-[-0.02em]">{hype(l.committed)}</span><span className="text-[12px] text-brand">in sale</span></div>
               ) : (
-                <div className="mt-0.5 flex items-baseline gap-2"><span className="text-[22px] tabular tracking-[-0.02em]">{usd(l.mcapUsd)}</span><span className={`text-[12px] tabular ${l.change24h >= 0 ? "text-positive" : "text-negative"}`}>{signedPct(l.change24h)}</span></div>
+                <><div className="mt-0.5 flex items-baseline gap-2"><span className="text-[22px] tabular tracking-[-0.02em]">{usd(l.mcapUsd)}</span><span className={`text-[12px] tabular ${l.change24h >= 0 ? "text-positive" : "text-negative"}`}>{signedPct(l.change24h)}</span></div>
+                <div className="mt-1.5"><ParBadge l={l} now={now} /></div></>
               )}
             </Link>
           );
@@ -144,7 +145,7 @@ function Creator({ l, now }: { l: Launch; now: number }) {
 function RowBadges({ l, now }: { l: Launch; now: number }) {
   return (
     <div className="flex flex-wrap items-center gap-1">
-      <SaleBadge l={l} now={now} /><RampBadge l={l} now={now} /><DevSoldBadge l={l} />
+      <SaleBadge l={l} now={now} /><RampBadge l={l} now={now} /><DevSoldBadge l={l} /><ParBadge l={l} now={now} />
       <DevLinkedBadge l={l} /><Top10Badge l={l} /><TaxBadge l={l} />
       <span className="hidden sm:contents"><DevBadge l={l} /><HoldersBadge l={l} /><LockBadge l={l} /></span>
     </div>

@@ -51,6 +51,7 @@ export async function sampleLaunches(now = Date.now()): Promise<Launch[]> {
       committed, accepted: committed, committers: 12 + Math.floor(r(13) * 300),
       totalSupply: 1_000_000_000,
       priceUsd: state === "sale" ? 0 : t.priceUsd, priceHype: state === "sale" ? 0 : t.priceHype,
+      parHype: state === "sale" ? undefined : t.priceHype / [0.42, 0.78, 1.3, 2.1, 3.6, 6.2][Math.floor(r(16) * 6)],
       mcapUsd: state === "sale" ? 0 : t.mcapUsd, change24h: state === "sale" ? 0 : t.change24h,
       volume24h: state === "sale" ? 0 : t.volume24h, volume1h: state === "sale" ? 0 : t.volume1h,
       trades24h: state === "sale" ? 0 : t.buys24h + t.sells24h,

@@ -3,7 +3,7 @@ import { ArrowLeft, Check, ChefHat, Copy, Crown, ExternalLink, Globe, Hourglass,
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { Link, useParams } from "react-router-dom";
 import { formatEther, parseEther, type Address } from "viem";
-import { AgeLabel, DevLinkedBadge, DevSoldBadge, LockBadge, RampBadge, SaleBadge, TaxBadge, Top10Badge, TokenAvatar } from "../components/Badges";
+import { AgeLabel, ParBadge, DevLinkedBadge, DevSoldBadge, LockBadge, RampBadge, SaleBadge, TaxBadge, Top10Badge, TokenAvatar } from "../components/Badges";
 import { PriceChart } from "../components/Chart";
 import { Frame } from "../components/Frame";
 import { EqualPrice, HypeLogo, LinkedWallets, RampDown, TelegramLogo, XLogo } from "../components/icons";
@@ -104,7 +104,7 @@ function Header({ l, now }: { l: Launch; now: number }) {
             </span>
           </div>
           {l.description && <p className="mt-3 max-w-[620px] text-[14px] leading-relaxed text-muted">{l.description}</p>}
-          <div className="mt-3 flex flex-wrap gap-1"><SaleBadge l={l} now={now} /><RampBadge l={l} now={now} /><DevSoldBadge l={l} /><DevLinkedBadge l={l} /><Top10Badge l={l} /><TaxBadge l={l} /><LockBadge l={l} /></div>
+          <div className="mt-3 flex flex-wrap gap-1"><SaleBadge l={l} now={now} /><RampBadge l={l} now={now} /><ParBadge l={l} now={now} /><DevSoldBadge l={l} /><DevLinkedBadge l={l} /><Top10Badge l={l} /><TaxBadge l={l} /><LockBadge l={l} /></div>
         </div>
       </div>
       <div className="text-right">
