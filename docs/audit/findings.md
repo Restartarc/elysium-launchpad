@@ -3,49 +3,53 @@
 Found by the team while preparing this package (2026-12-04). Severity uses the usual scale
 (Critical / High / Medium / Low / Informational).
 
-## Open
+## Fixed
 
-### F-01 · High · The pool can receive far less of the raise than `lpShareBps` promises
+### F-01 · High · The pool could receive far less of the raise than `lpShareBps` promises
+
+**Status:** fixed on 2026-12-04, in `LaunchFactory._validate` and the app's create form.
 
 **Where:** `LaunchFactory._validate` (missing check); `SaleMath.liquidityAmounts`; `FairLaunch.openPool`.
 
-**What happens.** `lpShareBps` (bounded to at least 5,000) is meant to guarantee that at least half the
+**What happened.** `lpShareBps` (bounded to at least 5,000) is meant to guarantee that at least half the
 raise is paired into locked liquidity. The buyer-facing card shows it as `raiseToPoolBps`.
 `liquidityAmounts` sizes the token side as `lpHype × saleSupply / accepted`, so the pool opens at the
-clearing price. When that's more than the creator reserved for the pool (`lpReserve`), it caps the
-tokens at `lpReserve` and shrinks the HYPE side to match. `openPool` then sends everything the pool
-didn't use to the treasury. The factory never checks that `lpReserve` is big enough. The condition is
-`lpBps >= saleBps × lpShareBps / 10_000`.
+clearing price. When that was more than the creator reserved for the pool (`lpReserve`), it capped
+the tokens at `lpReserve` and shrank the HYPE side to match. `openPool` then sent everything the pool
+didn't use to the treasury. The factory never checked that `lpReserve` was big enough.
 
-**Measured** (`test/AuditProbes.t.sol`):
+**Measured before the fix:**
 
 | Split (sale / pool / dev) | `lpShareBps` | Share of the raise in the pool | Share to the creator's treasury |
 |---|---|---|---|
-| 85% / 5% / 10% (allowed by the app's create form) | 80% | **5.9%** | **94.1%** |
+| 85% / 5% / 10% (allowed by the app's create form at the time) | 80% | **5.9%** | **94.1%** |
 | 99.99% / 0.01% / 0%, at the minimum raise | 50% | 0.01% | 99.99% |
 
-**Impact.**
-- **The creator gets the raise:** they receive almost all of it while buyers are told 50–80% is locked.
-- **The pool is thin:** a thin pool lets the creator, or anyone holding tokens, move the price hard
-  with little HYPE.
-- **Nothing on-chain flags it:** the fairness card reports the configured `lpShareBps`, not what
-  reached the pool. Buyers can only spot it by comparing the supply split themselves.
+**Impact (before the fix).**
+- **The creator got the raise:** they could receive almost all of it while buyers were told 50–80% was locked.
+- **The pool was thin:** easy for anyone holding tokens to move the price.
+- **Nothing on-chain flagged it:** the fairness card reported the configured share, not what reached the pool.
 
-**Fix (proposed, not yet applied).** Reject splits whose pool reserve can't pair the promised share
-at the clearing price:
+**Fix.** The factory rejects splits whose pool reserve can't pair the promised share at the clearing price:
 
 ```solidity
-// LaunchFactory._validate, after the lpShareBps bound
 if (uint256(p.lpBps) * 10_000 < uint256(p.saleBps) * p.lpShareBps) revert InvalidParams("lp reserve too small");
 ```
 
-With the check in place, `liquidityAmounts` never takes its capping branch except through rounding,
-and the pool always receives `acceptedRaise × lpShareBps / 10_000`. The app's create form also has to
-apply the same limit to its sliders. With the default 80% share, that means a pool reserve of at least
-0.8 × the sale share, so the sale share can be at most about 50% when dev takes 10%.
+With this, `lpHype × saleSupply / accepted <= lpReserve` always holds, so `liquidityAmounts` never
+takes its capping branch. The pool receives `acceptedRaise × lpShareBps / 10_000`, less a few wei of
+rounding. The create form caps its sale slider at the same bound and lowers the sale share when the
+dev share or pool share goes up. At the default 80% pool share and 10% dev, the sale can be at most 50%.
 
-A regression test should fuzz the factory parameters and assert I-13: HYPE in the pool equals
-`acceptedRaise × lpShareBps / 10_000` to within a few wei.
+**Tests:**
+- **Rejects the bad splits:** `test_F01_RejectsSplitThatCannotPairPromisedShare` (85/5/10 at 80%) and
+  `test_F01_RejectsThinnestPool` (99.99/0.01/0 at 50%).
+- **Boundary:** `test_F01_BoundarySplitIsAllowed`; 50/40/10 at 80% is accepted, and one basis point less pool is rejected.
+- **Fuzz:** `testFuzz_F01_PoolGetsConfiguredShare`, 1,000 runs over pool share, dev share, sale share,
+  cap and amount. The pool gets at most the promised HYPE and within `promised / 1e12 + 10` wei of it,
+  and pool plus treasury equals the accepted raise.
+- **Existing setups still pass:** the deploy and demo scripts and the fork tests use 50/40/10 at 80%,
+  which is exactly on the bound; all of them pass.
 
 ## Probes (measured, no issue found)
 
@@ -102,5 +106,5 @@ Slither, with the config in `slither.config.json`, run on 2026-12-04: 38 results
 Echidna and Medusa, re-run on 2026-12-04, held all 5 SaleMath properties to their configured
 limits: Echidna for 100,080 calls and Medusa for 200,000. Neither found a counterexample. Echidna's
 optional Slither pre-pass fails under this config, so it fuzzed without the constants Slither would
-have suggested; Medusa doesn't use that pass. They exercise SaleMath alone, not the factory bounds, which is why they
-couldn't catch F-01.
+have suggested; Medusa doesn't use that pass. They exercise SaleMath alone, not the factory bounds,
+which is why they couldn't catch F-01.

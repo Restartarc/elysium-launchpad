@@ -153,6 +153,10 @@ contract LaunchFactory {
         if (p.minRaise < MIN_RAISE_FLOOR) revert InvalidParams("min raise");
         if (p.maxRaise != 0 && p.maxRaise < p.minRaise) revert InvalidParams("max raise");
         if (p.lpShareBps < MIN_LP_SHARE_BPS || p.lpShareBps > 10_000) revert InvalidParams("lp share");
+        // The pool's token reserve must be able to pair lpShareBps of the raise at the clearing price.
+        // Otherwise SaleMath.liquidityAmounts caps the tokens, pairs less HYPE, and the rest of the
+        // raise goes to the treasury instead of locked liquidity (audit finding F-01).
+        if (uint256(p.lpBps) * 10_000 < uint256(p.saleBps) * p.lpShareBps) revert InvalidParams("lp reserve too small");
         if (p.rampDuration > MAX_RAMP_DURATION) revert InvalidParams("ramp");
         if (p.startFee > MAX_START_FEE || p.floorFee > MAX_FLOOR_FEE || p.floorFee > p.startFee) {
             revert InvalidParams("fees");

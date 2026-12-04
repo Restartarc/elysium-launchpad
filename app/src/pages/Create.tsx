@@ -18,6 +18,10 @@ const BURN = "0x000000000000000000000000000000000000dEaD";
 const DURATIONS = [{ s: 300, l: "5 min" }, { s: 900, l: "15 min" }, { s: 3600, l: "1 hour" }, { s: 6 * 3600, l: "6 hours" }, { s: 86400, l: "24 hours" }];
 type Row = { to: string; bps: number; isTeam: boolean; label: string };
 
+/** Largest sale share (bps, on the slider's 2.5% steps) that still leaves the pool enough tokens to pair
+ *  `lpShareBps` of the raise at the clearing price. Mirrors LaunchFactory: lpBps * 10_000 >= saleBps * lpShareBps. */
+const maxSaleBps = (devBps: number, lpShareBps: number) => Math.floor(((10_000 - devBps) * 10_000) / (10_000 + lpShareBps) / 250) * 250;
+
 async function toWebpDataUrl(file: File, size = 256): Promise<string> {
   const bmp = await createImageBitmap(file);
   const c = document.createElement("canvas");
@@ -45,7 +49,12 @@ export default function Create() {
   const [tax, setTax] = useState<Row[]>([{ to: BURN, bps: 6000, isTeam: false, label: "Burn" }, { to: "", bps: 4000, isTeam: true, label: "Team" }]);
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string>();
-  const set = <K extends keyof typeof f>(k: K, v: (typeof f)[K]) => setF((p) => ({ ...p, [k]: v }));
+  const set = <K extends keyof typeof f>(k: K, v: (typeof f)[K]) => setF((p) => {
+    const n = { ...p, [k]: v };
+    // a bigger dev share or pool share lowers the sale ceiling: pull the sale share down with it
+    return { ...n, saleBps: Math.min(n.saleBps, maxSaleBps(n.devBps, n.lpShareBps)) };
+  });
+  const saleCap = maxSaleBps(f.devBps, f.lpShareBps);
   const lpBps = 10000 - f.saleBps - f.devBps;
 
   const resolvedTax = tax.map((r) => ({ ...r, to: r.isTeam && !r.to ? address ?? "" : r.to }));
@@ -55,6 +64,7 @@ export default function Create() {
     if (!/^[A-Z0-9]{2,10}$/.test(f.symbol)) p.push("Ticker: 2–10 letters or digits.");
     if (!f.image) p.push("Add an image.");
     if (lpBps < 500) p.push("Leave at least 5% of supply for liquidity.");
+    if (lpBps * 10_000 < f.saleBps * f.lpShareBps) p.push("The pool needs more supply to pair that share of the raise. Lower the sale share.");
     if (!(Number(f.minRaise) >= 0.01)) p.push("Minimum raise must be at least 0.01 HYPE.");
     if (f.maxRaise && Number(f.maxRaise) < Number(f.minRaise)) p.push("The cap can't be below the minimum.");
     if (f.floorFee > f.startFee) p.push("The opening fee must be at least the tax.");
@@ -154,7 +164,7 @@ export default function Create() {
           <Panel icon={<Percent />} title="Supply and sale" meta="1,000,000,000 tokens">
             <div className="space-y-6 p-5 sm:p-6">
               <div className="grid gap-6 sm:grid-cols-2">
-                <Slider label="Sold in the sale" value={f.saleBps} min={1000} max={8500} step={250} onChange={(v) => set("saleBps", v)} fmt={(v) => pct(v / 100, 0)} />
+                <Slider label="Sold in the sale" value={f.saleBps} min={1000} max={saleCap} step={250} onChange={(v) => set("saleBps", v)} fmt={(v) => pct(v / 100, 0)} tip={`Up to ${pct(saleCap / 100, 1)} with these settings, so the pool keeps enough supply to pair ${pct(f.lpShareBps / 100, 0)} of the raise at the sale price.`} />
                 <Slider label="Your allocation" value={f.devBps} min={0} max={2000} step={100} onChange={(v) => set("devBps", v)} fmt={(v) => pct(v / 100, 0)} tip="Capped at 20%. Locked and vested to your public wallet." />
               </div>
               <SplitBar sale={f.saleBps} lp={lpBps} dev={f.devBps} />

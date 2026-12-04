@@ -16,7 +16,7 @@
 | I-10 | **Dev release.** `devReleased <= devVested(now) <= devAllocation`, and nothing before `openTime + rampDuration + devCliff`. | `devVested` | `test_DevVesting`, `invariant_TokensSolvent` |
 | I-11 | **Ramp fee.** It equals `startFee` up to `openTime`, decays linearly, equals `floorFee` from `openTime + rampDuration`, and always satisfies `floorFee <= fee <= startFee <= 50%`. | `currentFee`; factory bounds | `test_FeeRamp_DecaysLinearlyToFloor` |
 | I-12 | **Pool creation.** Only registered launches can initialize pools with the hook, once each. | `beforeInitialize` | `test_OnlyRegisteredLaunchCanInitializeWithHook`, `test_Fork_StrangerCannotInitializeWithHook` |
-| I-13 | **Raise into the pool.** The HYPE paired into the pool equals `acceptedRaise × lpShareBps / 10_000`, up to rounding. | **Not enforced today (F-01)** | `test_Probe_RaiseToPoolBelowConfiguredShare` documents the gap |
+| I-13 | **Raise into the pool.** The HYPE paired into the pool equals `acceptedRaise × lpShareBps / 10_000`, up to rounding, and pool plus treasury equals the whole raise. | Factory check `lpBps × 10,000 >= saleBps × lpShareBps` (F-01) | `testFuzz_F01_PoolGetsConfiguredShare` (1,000 random valid splits, caps and amounts), `test_F01_*` |
 
 ## Test map
 
@@ -27,7 +27,7 @@
 | Invariants (4; 256 runs × depth 60, 15,360 calls) | `test/Invariant.t.sol` | A handler commits, warps, finalizes, claims, buys, sells, collects and releases on an oversubscribed launch (360 HYPE against a 300 cap). About 40% of calls revert by design (commits after the window, claims before the ramp ends). Forge reports the 4 invariants as a single test. |
 | Property fuzzing | `test/echidna/SaleMathHarness.sol` with `echidna.yaml` (100k calls) and `medusa.json` (200k calls, 8 workers) | 5 properties of SaleMath under random commitments and caps |
 | Mainnet fork (3) | `test/ForkMainnet.t.sol` (`FORK_TESTS=true`) | The deploy preconditions on Elysium; a full lifecycle on the real PoolManager; strangers can't initialize with the hook |
-| Audit probes (4) | `test/AuditProbes.t.sol` | Gas griefing of finalize (P-01), failure-path gas, F-01 with realistic and extreme splits |
+| Audit probes and regressions (6) | `test/AuditProbes.t.sol` | Gas griefing of finalize (P-01), failure-path gas, F-01 regressions (3) and the I-13 fuzz test |
 
 **Coverage of `src/`** (`forge coverage --ir-minimum`):
 
@@ -35,10 +35,10 @@
 |---|---|---|
 | FairLaunch | 93% (164/176) | 70% (37/53) |
 | FeeRampHook | 71% (35/49) | 44% (4/9) |
-| LaunchFactory | 95% (61/64) | 50% (12/24) |
+| LaunchFactory | 95% (62/65) | 52% (13/25) |
 | LaunchToken | 100% (27/27) | 25% (1/4) |
 | SaleMath | 86% (12/14) | 67% (2/3) |
-| **All of `src/`** | **91% (299/330)** | **60% (56/93)** |
+| **All of `src/`** | **91% (300/331)** | **61% (57/94)** |
 
 The hook's line figure is pulled down by its 7 disabled callbacks, which only revert. The low factory
 branch figure comes from individual `InvalidParams` reasons; `test_Factory_RejectsBadParams` checks a
@@ -50,8 +50,8 @@ subset of them.
   never decreases by construction. It doesn't read the position from the PoolManager
   (`StateLibrary.getPositionLiquidity`). Code review supports the property; the test doesn't prove it.
 - **G-2:** the invariant suite runs one launch with the default split (50% sale, 40% pool, 10% dev).
-  Other splits are only exercised by unit tests. That's how F-01 went unnoticed. A fuzz test over
-  factory parameters that asserts I-13 would cover it.
+  That's how F-01 went unnoticed. `testFuzz_F01_PoolGetsConfiguredShare` now fuzzes the split, pool
+  share, cap and amount for I-13. The invariant handler itself still uses one split.
 - **G-3:** `rampDuration = 0` (allowed) has no dedicated test; see I-01.
 - **G-4:** the branches for when a `pendingHype` pull fails (`withdrawPending` reverting for a
   recipient that can never receive) are reviewed but not tested.

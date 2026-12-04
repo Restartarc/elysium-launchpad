@@ -75,7 +75,7 @@ with `withdrawPending()` (all gas forwarded).
 | From | To | When | Amount |
 |---|---|---|---|
 | Buyer | FairLaunch | `commit` | `msg.value` |
-| FairLaunch | PoolManager | `finalize` → `openPool` | `lpHype`: up to `acceptedRaise × lpShareBps / 10_000` (see F-01) |
+| FairLaunch | PoolManager | `finalize` → `openPool` | `acceptedRaise × lpShareBps / 10_000`, less a few wei of rounding (guaranteed by the factory since F-01) |
 | FairLaunch | Treasury | `finalize` → `openPool` | `acceptedRaise − HYPE used by the pool` |
 | FairLaunch | Buyer | `claim` | Failed: the commitment. Live: the oversubscription refund. |
 | PoolManager | FairLaunch → tax recipients | `collectFees` | LP fees on the locked position, by bps |
@@ -112,12 +112,13 @@ taking the rounding dust. Nothing is minted later.
 | Parameter | Bound | Reason |
 |---|---|---|
 | `totalSupply` | 1e18 to 1e33 | Keeps every `mulDiv` far from overflow |
-| `saleBps + lpBps + devBps` | = 10,000. `saleBps > 0`, `lpBps > 0`, `devBps <= 2,000` | Dev share at most 20%. **There's no floor on `lpBps` relative to `saleBps × lpShareBps` (F-01).** |
+| `saleBps + lpBps + devBps` | = 10,000. `saleBps > 0`, `lpBps > 0`, `devBps <= 2,000` | Dev share at most 20% |
+| `lpBps × 10,000 >= saleBps × lpShareBps` | always | The pool's token reserve can pair the promised share of the raise at the clearing price (F-01) |
 | `saleStart` | at most 7 days ahead; past or 0 means now | |
 | `saleDuration` | 60 s to 1 day | |
 | `minRaise` | at least 0.01 HYPE | Avoids dust pools |
 | `maxRaise` | 0 (no cap) or at least `minRaise` | |
-| `lpShareBps` | 5,000 to 10,000 | Intended: at least half the raise is locked (see F-01) |
+| `lpShareBps` | 5,000 to 10,000 | At least half the raise is locked |
 | `rampDuration` | at most 1 hour; **0 allowed** (see I-01) | |
 | `startFee` / `floorFee` | at most 50% / at most 5%; `floorFee <= startFee` | |
 | `tickSpacing` | within v4's min and max | |

@@ -24,10 +24,10 @@ Commit: the tip of `main` when the audit starts. We'll freeze it and send the ha
 |---|---:|---|
 | `src/FairLaunch.sol` | 334 | One launch: sale, finalize, pool opening, claims, fee split, dev vesting |
 | `src/FeeRampHook.sol` | 171 | Uniswap v4 hook: launch-only pool creation, fee ramp, no third-party liquidity during the ramp |
-| `src/LaunchFactory.sol` | 144 | Creates launches, enforces parameter bounds, registry for the hook |
+| `src/LaunchFactory.sol` | 145 | Creates launches, enforces parameter bounds, registry for the hook |
 | `src/LaunchToken.sol` | 51 | Fixed-supply ERC-20 with no owner |
 | `src/libraries/SaleMath.sol` | 29 | Uniform-price, pro-rata settlement math |
-| **Total** | **729** | |
+| **Total** | **730** | |
 
 nSLOC counts non-blank, non-comment lines.
 
@@ -49,7 +49,7 @@ Requires Foundry. From the repository root:
 
 ```bash
 forge build
-forge test                                    # 18 unit, 1 fuzz, 4 invariants (one suite), 4 audit probes
+forge test                                    # 18 unit, 2 fuzz, 4 invariants (one suite), 5 audit probes and regressions
 FORK_TESTS=true forge test --match-path test/ForkMainnet.t.sol   # 3 tests against the live Elysium mainnet state
 forge coverage --ir-minimum --report summary
 slither .                                     # config in slither.config.json
@@ -74,15 +74,15 @@ The fork tests read the public RPC by default. Set `ELYSIUM_RPC_URL` to use anot
    add liquidity during the ramp, or remove the launch's locked position? Is the fee override always
    within v4's limits?
 5. **Factory bounds.** Do the bounds actually deliver what the product tells buyers? One case where
-   they don't is open as **F-01**.
+   they didn't, F-01, is fixed. We'd like the fix reviewed, and the other bounds checked the same way.
 
 ## Status of our own review
 
-- **Tests:** 18 unit tests, 1 fuzz test (1,000 runs), 4 invariants (256 runs, 15,360 calls) and 3 mainnet-fork tests, all passing.
-- **Coverage of `src/`:** 91% of lines (299/330), 60% of branches (56/93).
+- **Tests:** 18 unit tests, 2 fuzz tests (1,000 runs each), 4 invariants (256 runs, 15,360 calls), 5 audit probes and regressions, and 3 mainnet-fork tests, all passing.
+- **Coverage of `src/`:** 91% of lines (300/331), 61% of branches (57/94).
 - **Fuzzing:** Echidna and Medusa on the settlement math (5 properties); Foundry invariants on a full launch (4 invariants).
 - **Slither:** 38 results, all triaged in [findings.md](findings.md#static-analysis-triage).
-- **Open:** one issue we found preparing this package, F-01 (High). The fix is ready but not yet applied.
+- **Fixed:** one issue we found preparing this package, F-01 (High). It's fixed in the factory and the create form, with regression and fuzz tests. Nothing is open.
 
 The contracts have no owner, no upgrade path and no pause. Fixes after deployment mean deploying a
 new factory, which is why we want the review before mainnet use.
