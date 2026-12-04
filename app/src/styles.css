@@ -1,15 +1,13 @@
 @import "tailwindcss";
-@import "@fontsource-variable/funnel-display";
-@import "@fontsource-variable/funnel-sans";
-@import "@fontsource/dm-mono/400.css";
-@import "@fontsource/dm-mono/500.css";
+@import "@fontsource-variable/geist";
+@import "@fontsource-variable/geist-mono";
 
 /* ---------------------------------------------------------------- tokens */
 @theme {
-  /* Par identity: warm black ground, ember accent, Funnel type, DM Mono figures */
-  --font-sans: "Funnel Sans Variable", ui-sans-serif, system-ui, -apple-system, sans-serif;
-  --font-display: "Funnel Display Variable", "Funnel Sans Variable", ui-sans-serif, system-ui, sans-serif;
-  --font-mono: "DM Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  /* Par identity: warm black ground, ember accent, Geist type */
+  --font-sans: "Geist Variable", ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-display: "Geist Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "Geist Mono Variable", ui-monospace, SFMono-Regular, Menlo, monospace;
 
   --color-bg: #0c0a08;
   --color-fg: #f4efe9;
@@ -40,8 +38,7 @@ body {
 * { scrollbar-width: thin; scrollbar-color: var(--color-line-strong) transparent; }
 :focus-visible { outline: 2px solid var(--color-brand); outline-offset: 2px; border-radius: 6px; }
 .tabular { font-variant-numeric: tabular-nums; }
-.label { font-family: var(--font-mono); font-size: 11.5px; letter-spacing: 0.02em; color: var(--color-muted-2); }
-h1, h2, h3, .display { font-family: var(--font-display); font-weight: 500; }
+.label { font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--color-muted-2); }
 /* one container: equal margins, content on its edges (16px gutter on phones, 32px on tablets, max 1240) */
 .wrap { width: min(1240px, calc(100% - 32px)); margin-inline: auto; }
 @media (min-width: 640px) { .wrap { width: min(1240px, calc(100% - 64px)); } }

@@ -3,14 +3,14 @@ import { useEffect, useRef } from "react";
 import type { Candle } from "../data/types";
 import { smallNum } from "../lib/format";
 
-export function PriceChart({ candles, mode }: { candles: Candle[]; mode: "candles" | "line" }) {
+export function PriceChart({ candles, mode, className = "h-[320px] w-full sm:h-[380px]" }: { candles: Candle[]; mode: "candles" | "line"; className?: string }) {
   const el = useRef<HTMLDivElement>(null);
   const chart = useRef<IChartApi | null>(null);
 
   useEffect(() => {
     const c = createChart(el.current!, {
       autoSize: true,
-      layout: { background: { type: ColorType.Solid, color: "transparent" }, textColor: "#9a928a", fontFamily: "DM Mono, ui-monospace, monospace", fontSize: 11, attributionLogo: false },
+      layout: { background: { type: ColorType.Solid, color: "transparent" }, textColor: "#9a928a", fontFamily: "Geist Mono Variable, ui-monospace, monospace", fontSize: 11, attributionLogo: false },
       grid: { vertLines: { color: "rgba(238,240,243,0.04)" }, horzLines: { color: "rgba(238,240,243,0.05)" } },
       rightPriceScale: { borderVisible: false, scaleMargins: { top: 0.12, bottom: 0.24 } },
       timeScale: { borderVisible: false, timeVisible: true, secondsVisible: false },
@@ -39,5 +39,5 @@ export function PriceChart({ candles, mode }: { candles: Candle[]; mode: "candle
     return () => { if (chart.current === c) { c.removeSeries(series); c.removeSeries(vol); } };
   }, [candles, mode]);
 
-  return <div ref={el} className="h-[320px] w-full sm:h-[380px]" role="img" aria-label="Price chart" />;
+  return <div ref={el} className={className} role="img" aria-label="Price chart" />;
 }

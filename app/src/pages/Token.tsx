@@ -316,7 +316,7 @@ function Tile({ icon, title, src, tip, children, border, top }: { icon: ReactNod
   );
 }
 
-function RampGraph({ l, now }: { l: Launch; now: number }) {
+export function RampGraph({ l, now }: { l: Launch; now: number }) {
   const span = l.rampDuration * 1.25;
   const pts = Array.from({ length: 41 }, (_, i) => {
     const s = (span * i) / 40;
@@ -472,7 +472,7 @@ function AmountInput({ value, onChange, unit, unitIcon, chips, label }: { value:
   );
 }
 
-function CommitForm({ l, pos, busy, onCommit }: { l: Launch; pos: ReturnType<typeof useUserPosition>; busy: boolean; onCommit: (v: string) => void }) {
+export function CommitForm({ l, pos, busy, onCommit }: { l: Launch; pos: ReturnType<typeof useUserPosition> | null; busy: boolean; onCommit: (v: string) => void }) {
   const [v, setV] = useState("");
   const amt = Number(v) || 0;
   const saleSupply = (l.totalSupply * l.fairness.saleShareBps) / 10000;
