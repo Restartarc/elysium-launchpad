@@ -82,7 +82,6 @@ function Hero() {
         <div className="rise mt-9 flex flex-wrap items-center justify-center gap-3" style={{ "--i": 3 } as React.CSSProperties}>
           <Link to="/app" className="btn-brand press inline-flex h-12 items-center gap-2 rounded-full px-6 text-[15px] font-medium">Open the app <ArrowRight className="size-4" /></Link>
           <Link to="/app/launch" className="press inline-flex h-12 items-center gap-2 rounded-full border border-line-strong px-6 text-[15px] text-fg hover:border-fg/40"><Rocket className="size-4" />Launch a coin</Link>
-          <button onClick={() => scrollTo("how")} className="press h-12 px-3 text-[15px] text-muted hover:text-fg">How it works</button>
         </div>
       </div>
     </Band>
