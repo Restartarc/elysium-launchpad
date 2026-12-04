@@ -4,25 +4,25 @@
 
 /* ---------------------------------------------------------------- tokens */
 @theme {
-  /* Par identity: warm black ground, ember accent, Geist type */
+  /* Par identity: green-black ground, Hyperliquid mint accent, Geist type */
   --font-sans: "Geist Variable", ui-sans-serif, system-ui, -apple-system, sans-serif;
   --font-display: "Geist Variable", ui-sans-serif, system-ui, sans-serif;
   --font-mono: "Geist Mono Variable", ui-monospace, SFMono-Regular, Menlo, monospace;
 
-  --color-bg: #0c0a08;
-  --color-fg: #f4efe9;
-  --color-brand: #ff6a1a;
-  --color-brand-2: #ff8f4d;
-  --color-brand-ink: #1a0a02;
+  --color-bg: #06100e;
+  --color-fg: #eef5f3;
+  --color-brand: #97fce3;
+  --color-brand-2: #c4fff0;
+  --color-brand-ink: #03211c;
   --color-positive: #2ee59d;
   --color-negative: #ff5470;
   --color-warning: #fbbf24;
-  --color-muted: color-mix(in srgb, #f4efe9 76%, #0c0a08); /* 7:1+ on the ground: body text */
-  --color-muted-2: color-mix(in srgb, #f4efe9 56%, #0c0a08); /* 4.5:1+ on the ground: labels */
-  --color-line: color-mix(in srgb, #f4efe9 10%, #0c0a08);
-  --color-line-strong: color-mix(in srgb, #f4efe9 18%, #0c0a08);
-  --color-surface: color-mix(in srgb, #f4efe9 4%, #0c0a08);
-  --color-surface-2: color-mix(in srgb, #f4efe9 7%, #0c0a08);
+  --color-muted: color-mix(in srgb, #eef5f3 76%, #06100e); /* 7:1+ on the ground: body text */
+  --color-muted-2: color-mix(in srgb, #eef5f3 56%, #06100e); /* 4.5:1+ on the ground: labels */
+  --color-line: color-mix(in srgb, #eef5f3 10%, #06100e);
+  --color-line-strong: color-mix(in srgb, #eef5f3 18%, #06100e);
+  --color-surface: color-mix(in srgb, #eef5f3 4%, #06100e);
+  --color-surface-2: color-mix(in srgb, #eef5f3 7%, #06100e);
 
   --ease-out-quart: cubic-bezier(0.25, 1, 0.5, 1);
   --ease-spring: cubic-bezier(0.34, 1.4, 0.64, 1);

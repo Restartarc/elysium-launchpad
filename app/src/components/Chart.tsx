@@ -14,7 +14,7 @@ export function PriceChart({ candles, mode, className = "h-[320px] w-full sm:h-[
       grid: { vertLines: { color: "rgba(238,240,243,0.04)" }, horzLines: { color: "rgba(238,240,243,0.05)" } },
       rightPriceScale: { borderVisible: false, scaleMargins: { top: 0.12, bottom: 0.24 } },
       timeScale: { borderVisible: false, timeVisible: true, secondsVisible: false },
-      crosshair: { horzLine: { color: "rgba(255,106,26,0.45)", labelBackgroundColor: "#ff6a1a" }, vertLine: { color: "rgba(255,106,26,0.45)", labelBackgroundColor: "#ff6a1a" } },
+      crosshair: { horzLine: { color: "rgba(151,252,227,0.45)", labelBackgroundColor: "#97fce3" }, vertLine: { color: "rgba(151,252,227,0.45)", labelBackgroundColor: "#97fce3" } },
       localization: { priceFormatter: (p: number) => `$${smallNum(p)}` },
       handleScale: { axisPressedMouseMove: false },
     });
@@ -27,7 +27,7 @@ export function PriceChart({ candles, mode, className = "h-[320px] w-full sm:h-[
     if (!c) return;
     const series = mode === "candles"
       ? c.addSeries(CandlestickSeries, { upColor: "#2ee59d", downColor: "#ff5470", borderVisible: false, wickUpColor: "#2ee59d", wickDownColor: "#ff5470", priceFormat: { type: "custom", formatter: (p: number) => `$${smallNum(p)}`, minMove: 1e-12 } })
-      : c.addSeries(LineSeries, { color: "#ff6a1a", lineWidth: 2, priceFormat: { type: "custom", formatter: (p: number) => `$${smallNum(p)}`, minMove: 1e-12 } });
+      : c.addSeries(LineSeries, { color: "#97fce3", lineWidth: 2, priceFormat: { type: "custom", formatter: (p: number) => `$${smallNum(p)}`, minMove: 1e-12 } });
     const vol = c.addSeries(HistogramSeries, { priceScaleId: "vol", priceFormat: { type: "volume" }, lastValueVisible: false, priceLineVisible: false });
     c.priceScale("vol").applyOptions({ scaleMargins: { top: 0.82, bottom: 0 } });
     const t = (x: number) => x as UTCTimestamp;

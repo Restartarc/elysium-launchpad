@@ -12,9 +12,9 @@ export function Wave() {
     const W = 320, H = 200;
     c.width = W; c.height = H;
     const ribbons = [
-      { y: 0.62, amp: 0.10, len: 1.3, speed: 0.05, width: 0.11, color: [255, 106, 26], alpha: 0.22 },
-      { y: 0.70, amp: 0.07, len: 0.9, speed: -0.035, width: 0.06, color: [255, 143, 77], alpha: 0.16 },
-      { y: 0.48, amp: 0.13, len: 0.7, speed: 0.025, width: 0.16, color: [140, 50, 10], alpha: 0.20 },
+      { y: 0.62, amp: 0.10, len: 1.3, speed: 0.05, width: 0.11, color: [151, 252, 227], alpha: 0.22 },
+      { y: 0.70, amp: 0.07, len: 0.9, speed: -0.035, width: 0.06, color: [196, 255, 240], alpha: 0.16 },
+      { y: 0.48, amp: 0.13, len: 0.7, speed: 0.025, width: 0.16, color: [14, 90, 74], alpha: 0.20 },
     ];
     const draw = (now: number) => {
       const t = (now - t0) / 1000;
@@ -44,7 +44,7 @@ export function Wave() {
   return (
     <div aria-hidden="true" className="pointer-events-none fixed inset-0 z-0 overflow-hidden">
       <canvas ref={ref} className="absolute inset-0 h-full w-full opacity-90 blur-[28px] [image-rendering:auto]" />
-      <div className="absolute inset-0 bg-[radial-gradient(120%_80%_at_50%_0%,transparent_40%,#0c0a08_85%)]" />
+      <div className="absolute inset-0 bg-[radial-gradient(120%_80%_at_50%_0%,transparent_40%,#06100e_85%)]" />
     </div>
   );
 }

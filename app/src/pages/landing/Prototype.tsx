@@ -29,7 +29,7 @@ export function Prototype() {
   return (
     <div className="px-4 py-12 sm:px-8 sm:py-16">
       <div className="relative mx-auto max-w-[960px]">
-        <div aria-hidden="true" className="pointer-events-none absolute -inset-x-10 -inset-y-8 rounded-[40px] bg-[radial-gradient(60%_60%_at_50%_40%,rgb(255_106_26/0.16),transparent_70%)]" />
+        <div aria-hidden="true" className="pointer-events-none absolute -inset-x-10 -inset-y-8 rounded-[40px] bg-[radial-gradient(60%_60%_at_50%_40%,rgb(151_252_227/0.16),transparent_70%)]" />
         <div className="relative border border-line bg-bg/85 backdrop-blur-sm">
           <Joint x="left" y="top" arms={["up", "left"]} /><Joint x="right" y="top" arms={["up", "right"]} />
           <Joint x="left" y="bottom" arms={["down", "left"]} /><Joint x="right" y="bottom" arms={["down", "right"]} />

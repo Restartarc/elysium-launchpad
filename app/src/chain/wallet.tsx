@@ -27,7 +27,7 @@ function localProvider(account: Address): EIP1193Provider {
     on: () => {}, removeListener: () => {},
   } as unknown as EIP1193Provider;
 }
-const LOCAL_ICON = "data:image/svg+xml," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><rect width="24" height="24" rx="6" fill="#16171a"/><path d="M6 9h12M6 15h12" stroke="#ff6a1a" stroke-width="2.4" stroke-linecap="round"/></svg>');
+const LOCAL_ICON = "data:image/svg+xml," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><rect width="24" height="24" rx="6" fill="#16171a"/><path d="M6 9h12M6 15h12" stroke="#97fce3" stroke-width="2.4" stroke-linecap="round"/></svg>');
 
 interface Ctx {
   wallets: WalletInfo[];

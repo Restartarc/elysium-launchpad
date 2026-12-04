@@ -100,8 +100,8 @@ function StepText({ i, active, title, body }: { i: number; active: boolean; titl
 
 function Frame({ step, active }: { step: number; active: boolean }) {
   return (
-    <div className="overflow-hidden rounded-[22px] bg-[radial-gradient(80%_70%_at_80%_10%,#4a230d_0%,#22140b_50%,#13100c_100%)] p-3 ring-1 ring-line sm:p-6">
-      <div className="rounded-2xl border border-line-strong bg-[#120f0c]/95 shadow-[0_30px_70px_-24px_rgb(0_0_0/0.85)]">
+    <div className="overflow-hidden rounded-[22px] bg-[radial-gradient(80%_70%_at_80%_10%,#0d3d34_0%,#0a2420_50%,#071412_100%)] p-3 ring-1 ring-line sm:p-6">
+      <div className="rounded-2xl border border-line-strong bg-[#0a1715]/95 shadow-[0_30px_70px_-24px_rgb(0_0_0/0.85)]">
         {step === 0 && <CommitStep active={active} />}
         {step === 1 && <ClearStep />}
         {step === 2 && <OpenStep active={active} />}

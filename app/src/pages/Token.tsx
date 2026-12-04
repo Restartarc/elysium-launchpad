@@ -398,7 +398,7 @@ function ActionPanel({ l, now }: { l: Launch; now: number }) {
   const panelTitle = st === "sale" ? "Commit to the sale" : saleOver ? "Sale closed" : st === "ramp" ? "Trading opened" : l.state === "failed" ? "Sale failed" : "Trade";
 
   return (
-    <Frame className="bg-[#120f0c]/90 backdrop-blur">
+    <Frame className="bg-[#0a1715]/90 backdrop-blur">
       <div className="flex items-center justify-between border-b border-line px-5 py-3.5">
         <span className="label">{panelTitle}</span>
         {st === "ramp" && <span className="inline-flex items-center gap-1.5 text-[12px] text-brand"><span className="live-dot size-1.5 rounded-full bg-brand" />fee {feePct(feeAt(l, now))}</span>}

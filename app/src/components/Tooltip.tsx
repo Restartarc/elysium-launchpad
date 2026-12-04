@@ -74,7 +74,7 @@ export function Tooltip({ content, side = "top", children, delay = 220 }: { cont
           id={id}
           role="tooltip"
           style={{ left: pos?.x ?? -9999, top: pos?.y ?? -9999, "--origin": origin } as React.CSSProperties}
-          className={`pointer-events-none fixed z-[100] max-w-[260px] rounded-lg border border-line-strong bg-[#1a1612]/95 px-2.5 py-1.5 text-[12px] leading-snug text-fg shadow-[0_10px_30px_-10px_rgb(0_0_0/0.8)] backdrop-blur ${pos ? "pop" : "opacity-0"}`}
+          className={`pointer-events-none fixed z-[100] max-w-[260px] rounded-lg border border-line-strong bg-[#0f1f1c]/95 px-2.5 py-1.5 text-[12px] leading-snug text-fg shadow-[0_10px_30px_-10px_rgb(0_0_0/0.8)] backdrop-blur ${pos ? "pop" : "opacity-0"}`}
         >
           {content}
         </div>,

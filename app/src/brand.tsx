@@ -15,8 +15,8 @@ export function ParMark({ size = 28, className = "" }: { size?: number; classNam
     <svg width={size} height={size} viewBox="0 0 32 32" className={className} aria-hidden="true">
       <defs>
         <linearGradient id={`lit${uid}`} x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor="#ffb07a" />
-          <stop offset="1" stopColor="#ff6a1a" />
+          <stop offset="0" stopColor="#d9fff5" />
+          <stop offset="1" stopColor="#97fce3" />
         </linearGradient>
         <linearGradient id={`tile${uid}`} x1="0" y1="0" x2="0" y2="1">
           <stop offset="0" stopColor="#1b1c1f" />
