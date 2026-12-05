@@ -159,28 +159,11 @@ function ChartView({ l }: { l: Launch }) {
 }
 
 function SaleView({ l, now }: { l: Launch; now: number }) {
-  const left = Math.max(0, (l.saleEnd - now) / 1000);
-  const total = (l.saleEnd - l.saleStart) / 1000;
-  const elapsed = Math.min(1, 1 - left / total);
-  const saleSupply = (l.totalSupply * l.fairness.saleShareBps) / 10000;
-  const accepted = l.maxRaise ? Math.min(l.committed, l.maxRaise) : l.committed;
-  const price = accepted / saleSupply;
+  const elapsed = Math.min(1, 1 - Math.max(0, (l.saleEnd - now) / 1000) / ((l.saleEnd - l.saleStart) / 1000));
   return (
     <section className="rise" aria-label="Sale">
       <Frame className="bg-bg/60">
-        <div className="grid sm:grid-cols-3 lg:grid-cols-1 xl:grid-cols-3">
-          {[
-            { k: "Ends in", v: countdown(left), sub: `${Math.round(elapsed * 100)}% of the window gone`, accent: true },
-            { k: "Committed", v: hype(l.committed), sub: `${l.committers ?? "—"} wallets` },
-            { k: "Clearing price now", v: `${smallNum(price)} HYPE`, sub: "per token, same for everyone" },
-          ].map((c, i) => (
-            <div key={c.k} className={`p-5 ${i ? "border-t border-line sm:border-l sm:border-t-0 lg:border-l-0 lg:border-t xl:border-l xl:border-t-0" : ""}`}>
-              <div className="label">{c.k}</div>
-              <div className={`mt-2 whitespace-nowrap text-[24px] tabular tracking-[-0.03em] ${c.accent ? "text-brand" : ""}`}>{c.v}</div>
-              <div className="mt-1 text-[12.5px] text-muted-2">{c.sub}</div>
-            </div>
-          ))}
-        </div>
+        <SaleStats l={l} now={now} />
         <div className="border-t border-line p-5">
           <div className="h-1.5 overflow-hidden rounded-full bg-surface-2"><div className="h-full rounded-full bg-brand shadow-[0_0_14px_var(--color-brand)] transition-[width] duration-1000" style={{ width: `${elapsed * 100}%` }} /></div>
           <ol className="mt-5 grid gap-4 text-[13.5px] leading-relaxed text-muted sm:grid-cols-3">
@@ -191,6 +174,30 @@ function SaleView({ l, now }: { l: Launch; now: number }) {
         </div>
       </Frame>
     </section>
+  );
+}
+
+/** The sale's three numbers: time left, committed, and the clearing price if it closed now. */
+export function SaleStats({ l, now, stacked = false }: { l: Launch; now: number; stacked?: boolean }) {
+  const left = Math.max(0, (l.saleEnd - now) / 1000);
+  const elapsed = Math.min(1, 1 - left / ((l.saleEnd - l.saleStart) / 1000));
+  const saleSupply = (l.totalSupply * l.fairness.saleShareBps) / 10000;
+  const accepted = l.maxRaise ? Math.min(l.committed, l.maxRaise) : l.committed;
+  const cells = [
+    { k: "Ends in", v: countdown(left), sub: `${Math.round(elapsed * 100)}% of the window gone`, accent: true },
+    { k: "Committed", v: hype(l.committed), sub: `${l.committers ?? "—"} wallets` },
+    { k: "Clearing price now", v: `${smallNum(accepted / saleSupply)} HYPE`, sub: "per token, same for everyone" },
+  ];
+  return (
+    <div className={stacked ? "grid" : "grid sm:grid-cols-3 lg:grid-cols-1 xl:grid-cols-3"}>
+      {cells.map((c, i) => (
+        <div key={c.k} className={`p-5 ${i ? (stacked ? "border-t border-line" : "border-t border-line sm:border-l sm:border-t-0 lg:border-l-0 lg:border-t xl:border-l xl:border-t-0") : ""}`}>
+          <div className="label">{c.k}</div>
+          <div className={`mt-2 whitespace-nowrap text-[24px] tabular tracking-[-0.03em] ${c.accent ? "text-brand" : ""}`}>{c.v}</div>
+          <div className="mt-1 text-[12.5px] text-muted-2">{c.sub}</div>
+        </div>
+      ))}
+    </div>
   );
 }
 
@@ -307,7 +314,7 @@ function fairnessFlags(l: Launch): FlagRow[] {
   return out.sort((a, b) => order[a[0]] - order[b[0]]);
 }
 
-function Tile({ icon, title, src, tip, children, border, top }: { icon: ReactNode; title: string; src: "on-chain" | "indexer"; tip: string; children: ReactNode; border?: boolean; top?: boolean }) {
+export function Tile({ icon, title, src, tip, children, border, top }: { icon: ReactNode; title: string; src: "on-chain" | "indexer"; tip: string; children: ReactNode; border?: boolean; top?: boolean }) {
   return (
     <div className={`relative p-5 ${border ? "sm:border-l sm:border-line" : ""} ${top ? "border-t border-line" : ""} ${border && !top ? "max-sm:border-t" : ""}`}>
       <div className="mb-3 flex items-center justify-between">
