@@ -90,6 +90,31 @@ contract AuditProbesTest is BaseTest {
         _expectReserveTooSmall(p);
     }
 
+    function _expectRampRejected(LaunchFactory.LaunchParams memory p) internal {
+        vm.expectRevert(abi.encodeWithSelector(LaunchFactory.InvalidParams.selector, "ramp"));
+        vm.prank(dev);
+        factory.createLaunch(p, defaultTax());
+    }
+
+    /// I-01: a zero ramp would let claims and third-party liquidity open in the pool's first block.
+    function test_I01_RejectsZeroRamp() public {
+        LaunchFactory.LaunchParams memory p = defaultParams();
+        p.rampDuration = 0;
+        _expectRampRejected(p);
+    }
+
+    function test_I01_MinimumRampBoundary() public {
+        LaunchFactory.LaunchParams memory p = defaultParams();
+        p.rampDuration = factory.MIN_RAMP_DURATION() - 1;
+        _expectRampRejected(p);
+        p.rampDuration = factory.MIN_RAMP_DURATION();
+        create(p);
+        p.rampDuration = factory.MAX_RAMP_DURATION();
+        create(p);
+        p.rampDuration = factory.MAX_RAMP_DURATION() + 1;
+        _expectRampRejected(p);
+    }
+
     /// I-13: for any split the factory accepts, the pool receives lpShareBps of the accepted raise.
     function testFuzz_F01_PoolGetsConfiguredShare(uint16 shareSeed, uint16 devSeed, uint16 saleSeed, uint96 amount, uint96 capSeed)
         public

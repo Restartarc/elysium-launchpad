@@ -20,9 +20,10 @@ The bids are public, not sealed. A single clearing price takes away the reason t
 
 > **Not deployed. Not audited.** The mainnet deploy waits for an external audit. The audit package is ready in `docs/audit/`.
 >
-> **32 tests pass:** 25 unit and fuzz tests (each fuzz test runs 1,000 times), 4 invariants over 15,360 random calls, and 3 tests on a fork of Elysium mainnet. `forge test` reports 29 because it groups the invariants. Tested with Foundry 1.10.1 against v4-periphery `c6e4754` and v4-core `59d3ecf`. Runtime sizes: factory 20.9 KB, launch 10.7 KB, hook 3.7 KB, all under the 24 KB limit.
+> **34 tests pass:** 27 unit and fuzz tests (each fuzz test runs 1,000 times), 4 invariants over 15,360 random calls, and 3 tests on a fork of Elysium mainnet. `forge test` reports 31 because it groups the invariants. Tested with Foundry 1.10.1 against v4-periphery `c6e4754` and v4-core `59d3ecf`. Runtime sizes: factory 20.9 KB, launch 10.7 KB, hook 3.7 KB, all under the 24 KB limit.
 >
 > - **Audit finding F-01 (High), fixed.** A supply split with a small pool reserve could send most of the raise to the creator instead of the pool. The factory now rejects such splits. See `docs/audit/findings.md`.
+> - **Audit item I-01, fixed.** The factory now requires a fee ramp of at least 60 seconds, so claims and outside liquidity can never open in the pool's first block.
 > - **Slither 0.11.4:** 38 results, all triaged in `docs/audit/findings.md`. Two led to fixes: HYPE pushes carry a 50k gas cap, so a gas-burning tax recipient can't block `collectFees()`, and the hook's constructor rejects a zero owner.
 > - **Mainnet fork test** (`test/ForkMainnet.t.sol`). The full lifecycle runs against **Uniswap's real v4 PoolManager on Elysium mainnet**, on a local fork: sale, finalize, the pool opening at the clearing price, the dynamic-fee ramp, claims, a sell, and fee collection. A stranger can't create a pool with our hook. Nothing is sent on-chain. Run it with `FORK_TESTS=true forge test --mc ForkMainnetTest`; it's skipped by default.
 > - **Echidna 2.4.0 and Medusa 1.5.1:** all 5 settlement properties hold, over 100,080 and 200,000 calls.
@@ -92,7 +93,7 @@ This installs Foundry if it's missing (via the official installer, `curl -L http
 |---|---|
 | `test/FairLaunch.t.sol` | Uniform price, the pool opening at the clearing price, claims locked during the ramp, oversubscription refunds, failed-sale refunds, the fee ramp's values, a buy at open costing about 30% more than after the ramp, the guards on pool creation and outside liquidity, tax-table payouts, dev vesting, the fairness card, the factory limits, and a fuzz test that settlement is solvent and uniform |
 | `test/Invariant.t.sol` | Random sequences of commit, time passing, finalize, claim, buy, sell, collect and releaseDev. Checks after each step: the contract can always cover the HYPE and tokens it owes, supply stays fixed, liquidity stays locked, and the accepted raise stays within limits |
-| `test/AuditProbes.t.sol` | Questions raised while preparing the audit: finalize can't be gas-griefed into failure, and the F-01 regressions plus a fuzz test that the pool always gets its promised share of the raise |
+| `test/AuditProbes.t.sol` | Questions raised while preparing the audit: finalize can't be gas-griefed into failure, the F-01 and I-01 regressions, and a fuzz test that the pool always gets its promised share of the raise |
 | `test/ForkMainnet.t.sol` | The full lifecycle against Uniswap's v4 PoolManager on a fork of Elysium mainnet (needs `FORK_TESTS=true`) |
 | `test/echidna/SaleMathHarness.sol` | The same settlement properties without Foundry, for Echidna or Medusa |
 
@@ -178,7 +179,6 @@ A uniform clearing price removes the sniping incentive without any of that. Wall
 - **Not audited, not deployed.**
 - **Recipients that need more than 50k gas** to receive HYPE (unusual) get it as a pending balance and must call `withdrawPending()`. Tax recipients and the treasury should be EOAs or simple contracts.
 - **Contract size:** the factory embeds the launch's creation code, which embeds the token's. It's 20.9 KB today, so there's about 3.1 KB of headroom before token deployment has to move into its own deployer.
-- **`rampDuration = 0` is allowed** (finding I-01). The app only offers 1 to 60 minutes.
 - **Buyers during the ramp can still create other pools.** They hold tokens and pay the ramp fee. Only sale claimers are locked out until the ramp ends.
 - **Fees go only to the launch's own position.** After the ramp, outside LPs earn their share of fees, and that share doesn't go to the tax table.
 - **`isTeam` is only enforced for the creator's own address and treasury.** The creator could route tax to another wallet they control. The UI should flag every recipient that isn't the burn address or a known contract.

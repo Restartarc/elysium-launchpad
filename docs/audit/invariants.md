@@ -52,6 +52,6 @@ subset of them.
 - **G-2:** the invariant suite runs one launch with the default split (50% sale, 40% pool, 10% dev).
   That's how F-01 went unnoticed. `testFuzz_F01_PoolGetsConfiguredShare` now fuzzes the split, pool
   share, cap and amount for I-13. The invariant handler itself still uses one split.
-- **G-3:** `rampDuration = 0` (allowed) has no dedicated test; see I-01.
+- **G-3:** closed. `rampDuration` must be 60 s to 1 hour (I-01, fixed); `test_I01_RejectsZeroRamp` and `test_I01_MinimumRampBoundary` cover the bounds.
 - **G-4:** the branches for when a `pendingHype` pull fails (`withdrawPending` reverting for a
   recipient that can never receive) are reviewed but not tested.

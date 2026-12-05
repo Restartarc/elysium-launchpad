@@ -119,7 +119,7 @@ taking the rounding dust. Nothing is minted later.
 | `minRaise` | at least 0.01 HYPE | Avoids dust pools |
 | `maxRaise` | 0 (no cap) or at least `minRaise` | |
 | `lpShareBps` | 5,000 to 10,000 | At least half the raise is locked |
-| `rampDuration` | at most 1 hour; **0 allowed** (see I-01) | |
+| `rampDuration` | 60 s to 1 hour (`MIN_RAMP_DURATION`, `MAX_RAMP_DURATION`; see I-01) | |
 | `startFee` / `floorFee` | at most 50% / at most 5%; `floorFee <= startFee` | |
 | `tickSpacing` | within v4's min and max | |
 | `devCliff`, `devVesting` | each at most 4 years | |

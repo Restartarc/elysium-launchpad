@@ -16,6 +16,7 @@ contract LaunchFactory {
     uint32 public constant MIN_SALE_DURATION = 60; // 1 minute
     uint32 public constant MAX_SALE_DURATION = 1 days;
     uint32 public constant MAX_SALE_START_DELAY = 7 days;
+    uint32 public constant MIN_RAMP_DURATION = 60; // 1 minute (audit item I-01)
     uint32 public constant MAX_RAMP_DURATION = 1 hours;
     uint24 public constant MAX_START_FEE = 500_000; // 50%
     uint24 public constant MAX_FLOOR_FEE = 50_000; // 5% (the ongoing "tax" ceiling)
@@ -157,7 +158,10 @@ contract LaunchFactory {
         // Otherwise SaleMath.liquidityAmounts caps the tokens, pairs less HYPE, and the rest of the
         // raise goes to the treasury instead of locked liquidity (audit finding F-01).
         if (uint256(p.lpBps) * 10_000 < uint256(p.saleBps) * p.lpShareBps) revert InvalidParams("lp reserve too small");
-        if (p.rampDuration > MAX_RAMP_DURATION) revert InvalidParams("ramp");
+        // A zero ramp would open claims and third-party liquidity in the same block the pool opens,
+        // while that block still charges startFee, so a just-in-time LP could take the snipers' fees
+        // (audit item I-01). A minimum keeps the opening block inside the ramp.
+        if (p.rampDuration < MIN_RAMP_DURATION || p.rampDuration > MAX_RAMP_DURATION) revert InvalidParams("ramp");
         if (p.startFee > MAX_START_FEE || p.floorFee > MAX_FLOOR_FEE || p.floorFee > p.startFee) {
             revert InvalidParams("fees");
         }

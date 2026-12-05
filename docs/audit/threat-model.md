@@ -35,7 +35,7 @@ Status meanings:
 | # | Threat | Mitigation | Evidence | Status |
 |---|---|---|---|---|
 | T-01 | Buy the sale cheaper by being first | Uniform clearing price; commit order is irrelevant | `test_HappyPath_UniformPriceAndLockedPool`, `testFuzz_SettlementSolventAndUniform`, Echidna `echidna_pool_opens_at_clearing_price` | Mitigated |
-| T-02 | Snipe the pool in the block it opens | LP fee starts at `startFee` (up to 50%) in the opening block and decays to `floorFee` | `test_BuyingAtOpenPaysTheRamp`, `test_FeeRamp_DecaysLinearlyToFloor` | Mitigated (when `rampDuration > 0`, see I-01) |
+| T-02 | Snipe the pool in the block it opens | LP fee starts at `startFee` (up to 50%) in the opening block and decays to `floorFee` | `test_BuyingAtOpenPaysTheRamp`, `test_FeeRamp_DecaysLinearlyToFloor` | Mitigated (the factory requires a ramp of at least 60 s, see I-01) |
 | T-03 | Get sale tokens early and seed a second, fee-free pool during the ramp | Claims open only at `openTime + rampDuration`; dev tokens vest after that plus the cliff | `test_ClaimsLockedUntilRampEnds` | Mitigated. Tokens bought from the pool during the ramp have already paid the ramp fee. |
 | T-04 | JIT liquidity captures the ramp fees | The hook rejects `addLiquidity` from anyone but the launch until the ramp ends | `test_ThirdPartyLiquidityBlockedDuringRamp` | Mitigated (when `rampDuration > 0`) |
 | T-05 | Creator pulls the liquidity | The position's owner is the FairLaunch, which has no code path to remove liquidity. `beforeRemoveLiquidity` isn't used, so other LPs can still remove theirs. | Code review; `invariant_SupplyFixedAndLiquidityLocked` (see the gap in invariants.md) | Mitigated |

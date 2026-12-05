@@ -51,6 +51,24 @@ dev share or pool share goes up. At the default 80% pool share and 10% dev, the 
 - **Existing setups still pass:** the deploy and demo scripts and the fork tests use 50/40/10 at 80%,
   which is exactly on the bound; all of them pass.
 
+### I-01 · Informational · A zero-length ramp opened claims and outside liquidity in the pool's first block
+
+**Status:** fixed on 2026-12-05, in `LaunchFactory._validate`.
+
+**What happened.** `rampDuration = 0` was allowed. Claims and third-party liquidity then opened in
+the same block as the pool, while that block still charged `startFee`. A just-in-time LP could take
+the snipers' fees, and claimed tokens could seed a fee-free pool at once. The app only offered 1 to
+60 minutes, but a creator calling the factory directly could pick 0.
+
+**Fix.** The factory now requires `MIN_RAMP_DURATION` (60 s) <= `rampDuration` <= `MAX_RAMP_DURATION` (1 hour):
+
+```solidity
+if (p.rampDuration < MIN_RAMP_DURATION || p.rampDuration > MAX_RAMP_DURATION) revert InvalidParams("ramp");
+```
+
+**Tests:** `test_I01_RejectsZeroRamp`; `test_I01_MinimumRampBoundary` (59 s and 1 hour + 1 s rejected,
+60 s and 1 hour accepted). The deploy, demo and fork setups use 60 to 300 s and all pass.
+
 ## Probes (measured, no issue found)
 
 ### P-01 · `finalize` can't be gas-griefed into the failure path
@@ -77,7 +95,6 @@ PoolManager would then block `finalize` rather than refund.
 
 | # | Item | Why it is this way | Suggestion |
 |---|---|---|---|
-| I-01 | `rampDuration = 0` is allowed. Then claims open, and third parties can add liquidity, in the same block the pool opens. The fee in that block is still `startFee`, so a just-in-time LP could capture the snipers' fees, and claimed tokens could seed a fee-free pool at once. | Lets a creator opt out of the ramp. The app only offers 1 to 60 minutes. | Set a minimum ramp (for example 60 s) in the factory, or tie the `beforeAddLiquidity` check to `<=` |
 | I-02 | Team-tax labelling only catches the creator's own address and treasury. A third wallet they control can take tax unlabelled. | The chain can't tell who controls an address | Disclosed in the app; the indexer's funding graph flags recipients funded by the creator |
 | I-03 | The creator can buy their own sale through sybil wallets | Not preventable on-chain | Commitments are public; the indexer flags wallets linked to the dev by funding or token flow |
 | I-04 | No per-wallet cap: one wallet can take most of the sale | Pro-rata allocation; caps are easy to sybil around | Disclosed |

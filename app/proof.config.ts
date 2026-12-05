@@ -65,9 +65,9 @@ const CLAIMS: { id: string; claim: string; how: string; refs: [string, RegExp, s
   {
     id: "no-snipe-window",
     claim: "Nobody can trade sale tokens or add rival liquidity during the ramp.",
-    how: "Claims open only after the ramp, and the hook rejects liquidity from anyone but the launch until it ends.",
-    refs: [[F, /function claimsOpenAt\(/, "FairLaunch.claimsOpenAt"], [H, /function beforeAddLiquidity\(/, "FeeRampHook.beforeAddLiquidity"]],
-    tests: [[UNIT, "test_ClaimsLockedUntilRampEnds"], [UNIT, "test_ThirdPartyLiquidityBlockedDuringRamp"]],
+    how: "Claims open only after the ramp, and the hook rejects liquidity from anyone but the launch until it ends. The factory requires a ramp of at least one minute, so the window always exists.",
+    refs: [[F, /function claimsOpenAt\(/, "FairLaunch.claimsOpenAt"], [H, /function beforeAddLiquidity\(/, "FeeRampHook.beforeAddLiquidity"], [L, /function _validate\(/, "LaunchFactory._validate"]],
+    tests: [[UNIT, "test_ClaimsLockedUntilRampEnds"], [UNIT, "test_ThirdPartyLiquidityBlockedDuringRamp"], [PROBE, "test_I01_RejectsZeroRamp"], [PROBE, "test_I01_MinimumRampBoundary"]],
   },
   {
     id: "locked-liquidity",
