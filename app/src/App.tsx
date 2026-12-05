@@ -12,6 +12,7 @@ const Token = lazy(() => import("./pages/Token"));
 const Create = lazy(() => import("./pages/Create"));
 const Claims = lazy(() => import("./pages/Claims"));
 const Guide = lazy(() => import("./pages/Guide"));
+const Verify = lazy(() => import("./pages/Verify"));
 const NotFound = lazy(() => import("./pages/NotFound"));
 const Landing = lazy(() => import("./pages/Landing"));
 
@@ -66,6 +67,7 @@ function Shell() {
             <Route path="/app/launch" element={<Create />} />
             <Route path="/app/claims" element={<Claims />} />
             <Route path="/app/guide" element={<Guide />} />
+            <Route path="/app/verify" element={<Verify />} />
             <Route path="*" element={<NotFound />} />
           </Routes>
         </Suspense>

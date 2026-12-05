@@ -1,9 +1,39 @@
 import tailwindcss from "@tailwindcss/vite";
 import react from "@vitejs/plugin-react";
-import { defineConfig } from "vite";
+import { defineConfig, loadEnv, type Plugin } from "vite";
 import { VitePWA } from "vite-plugin-pwa";
+import { buildProof, sourceStatus, type SourceStatus } from "./proof.config.ts";
 
-export default defineConfig({
+/** Publishes the evidence map, plus the deployment it describes, as /par.json for anyone (or any agent)
+ *  to read without running the app. */
+function parManifest(proof: ReturnType<typeof buildProof>, source: SourceStatus | null, env: Record<string, string>): Plugin {
+  return {
+    name: "par-manifest",
+    generateBundle() {
+      const manifest = {
+        name: "Par",
+        description: "Fair launches on Elysium: one clearing price per sale, a fee ramp at open, locked Uniswap v4 liquidity, public dev allocation.",
+        chainId: Number(env.VITE_CHAIN_ID || 99901),
+        factory: env.VITE_FACTORY || null,
+        fromBlock: env.VITE_FROM_BLOCK ? Number(env.VITE_FROM_BLOCK) : null,
+        deployed: !!env.VITE_FACTORY,
+        source: env.VITE_SOURCE_URL || null,
+        sourceCommit: proof.commit,
+        explorerVerification: source,
+        verifyPage: "/app/verify",
+        ...proof,
+      };
+      this.emitFile({ type: "asset", fileName: "par.json", source: JSON.stringify(manifest, null, 2) });
+    },
+  };
+}
+
+export default defineConfig(async ({ mode, command }) => {
+  const env = loadEnv(mode, process.cwd(), "VITE_");
+  const proof = buildProof();
+  const source = command === "build" ? await sourceStatus(env) : null;
+  return {
+  define: { __PROOF__: JSON.stringify(proof), __SOURCE__: JSON.stringify(source) },
   build: {
     rolldownOptions: {
       output: {
@@ -17,6 +47,7 @@ export default defineConfig({
     },
   },
   plugins: [
+    parManifest(proof, source, env),
     react(),
     tailwindcss(),
     VitePWA({
@@ -52,4 +83,5 @@ export default defineConfig({
       },
     }),
   ],
+};
 });

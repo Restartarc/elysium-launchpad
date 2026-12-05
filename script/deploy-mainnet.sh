@@ -54,6 +54,8 @@ App (app/.env.production, or your host's environment):
   VITE_ROUTER=0x1B341FDD55d56F8E08409A2C25DDFad93Eb03C1a
   VITE_ROUTER_KIND=universal
   VITE_INDEXER_URL=https://<your-indexer-host>
+  VITE_SOURCE_URL=<public repo URL, once public>
+  VITE_X_URL=<official X account>
 
 Indexer:
   cd indexer && python3 -m fairidx --rpc "\$ELYSIUM_RPC_URL" --factory $factory --from-block $from \\

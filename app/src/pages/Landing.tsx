@@ -1,7 +1,8 @@
-import { ArrowRight, ChevronDown, Menu, Rocket, X } from "lucide-react";
+import { ArrowRight, ArrowUpRight, ChevronDown, Menu, Rocket, X } from "lucide-react";
 import { useEffect, useState, type ReactNode } from "react";
 import { Link } from "react-router-dom";
 import { ParMark } from "../brand";
+import { SAMPLE_MODE, SOURCE_URL, X_URL } from "../chain/config";
 import { DevBadge, DevLinkedBadge, LockBadge, ParBadge, RampBadge, SaleBadge, TaxBadge, Top10Badge, TokenAvatar } from "../components/Badges";
 import { ElysiumLogo, HypeLogo, UniswapLogo } from "../components/icons";
 import { useData } from "../data/store";
@@ -34,6 +35,7 @@ export default function Landing() {
             <Link to="/" className="flex h-10 items-center gap-2.5" aria-label="Par home"><ParMark size={28} /><span className="text-[17px] font-semibold tracking-[-0.02em]">Par</span></Link>
             <nav className="absolute left-1/2 hidden -translate-x-1/2 items-center gap-7 md:flex" aria-label="Sections">
               {NAV.map(([id, label]) => <button key={id} onClick={() => scrollTo(id)} className="press h-10 text-[14.5px] text-muted hover:text-fg">{label}</button>)}
+              <Link to="/app/verify" className="press inline-flex h-10 items-center text-[14.5px] text-muted hover:text-fg">Verify</Link>
             </nav>
             <div className="flex items-center gap-2">
               <Link to="/app" className="press hidden h-10 items-center gap-1.5 rounded-full bg-fg px-4 text-[14px] font-medium text-bg hover:bg-white sm:inline-flex">Open app <ArrowRight className="size-4" /></Link>
@@ -45,6 +47,7 @@ export default function Landing() {
           {menu && (
             <nav className="fade border-t border-line px-4 pb-4 pt-2 md:hidden" aria-label="Sections">
               {NAV.map(([id, label]) => <button key={id} onClick={() => { setMenu(false); scrollTo(id); }} className="block w-full py-3 text-left text-[16px] text-muted hover:text-fg">{label}</button>)}
+              <Link to="/app/verify" className="block w-full py-3 text-left text-[16px] text-muted hover:text-fg">Verify</Link>
               <Link to="/app" className="btn-brand press mt-2 flex h-11 items-center justify-center gap-2 rounded-full text-[15px] font-medium">Open app <ArrowRight className="size-4" /></Link>
             </nav>
           )}
@@ -87,19 +90,20 @@ function Hero() {
 
 function Facts() {
   const facts = [
-    ["Clearing price", "One per sale", "Committing first or last costs the same."],
-    ["Fee at open", "30% → 1%", "Falls over the ramp, then stays at the tax rate."],
-    ["Liquidity", "Locked for good", "The launch contract has no way to remove it."],
-    ["Network", "Elysium · HYPE", "Pools on Uniswap v4, quoted in native HYPE."],
+    ["Clearing price", "One per sale", "Committing first or last costs the same.", "one-price"],
+    ["Fee at open", "Up to 50%", "30% by default, falling to the tax rate (at most 5%) over the ramp.", "fee-ramp"],
+    ["Liquidity", "Locked for good", "The launch contract has no way to remove it.", "locked-liquidity"],
+    ["Rules", "Fixed at launch", "No owner, no upgrades, no setters on the factory.", "no-admin"],
   ];
   return (
     <Band>
       <div className="grid sm:grid-cols-2 lg:grid-cols-4">
-        {facts.map(([k, v, d], i) => (
+        {facts.map(([k, v, d, proof], i) => (
           <div key={k} className={`relative px-5 py-7 sm:px-8 ${i ? "border-t border-line sm:border-t-0" : ""} ${i % 2 ? "sm:border-l sm:border-line" : ""} ${i >= 2 ? "sm:border-t lg:border-t-0" : ""} ${i === 2 ? "lg:border-l lg:border-line" : ""}`}>
             <div className="label">{k}</div>
             <div className="mt-2 text-[24px] tracking-[-0.02em]">{v}</div>
             <p className="mt-1.5 text-[13.5px] leading-relaxed text-muted-2">{d}</p>
+            <Link to={`/app/verify#${proof}`} className="press mt-3 inline-flex h-8 items-center gap-1 text-[13px] text-muted hover:text-fg">See the code<ArrowUpRight className="size-3.5" /></Link>
           </div>
         ))}
       </div>
@@ -127,7 +131,7 @@ function Fairness() {
       <SectionHead eyebrow="Fairness card" lead="Read a launch" rest="before you buy it." aside="Every launch carries the same badges: what the dev holds, where the tax goes, how far the price sits from par, and how much supply sits with wallets the dev funded. Red means look closer." />
       <div className="px-4 pb-16 sm:px-10">
         <div className="relative border border-line bg-bg/70">
-          <div className="flex items-center justify-between border-b border-line px-4 py-3 sm:px-5"><span className="label">From the launches board</span><span className="label">Sample data</span></div>
+          <div className="flex items-center justify-between border-b border-line px-4 py-3 sm:px-5"><span className="label">From the launches board</span>{SAMPLE_MODE && <span className="label">Sample data</span>}</div>
           {picks.length === 0 && <div className="space-y-3 p-5">{[0, 1, 2].map((i) => <div key={i} className="skeleton h-14 rounded" />)}</div>}
           {picks.map((l) => {
             const st = stateAt(l, now);
@@ -173,10 +177,11 @@ function Creators() {
 
 const FAQ: [string, string][] = [
   ["Why not a bonding curve?", "On a curve, the first buyer gets the lowest price, so launches turn into a speed race that bots win. A sale with one clearing price removes the reason to be first."],
-  ["Can't a sniper just buy the moment the pool opens?", "They can, but the hook charges a 30% fee at open that falls to the tax rate over the ramp. Buying in the first block costs far more than waiting a few minutes."],
+  ["Can't a sniper just buy the moment the pool opens?", "They can, but the hook charges a high fee at open, 30% by default and never more than 50%, that falls to the tax rate over the ramp. Buying in the first block costs far more than waiting a few minutes."],
   ["What stops the dev from buying their own sale with other wallets?", "Nothing on-chain, which is why commitments are public. The indexer traces who funded every committer and flags wallets tied to the dev, including tokens moved to fresh wallets later."],
   ["Who holds the money during the sale?", "The launch contract itself. Finalize pairs part of the raise into the pool and pays the rest to the creator's treasury; refunds and tokens are claimed straight from the contract."],
   ["What happens if the sale doesn't reach its minimum?", "Finalize marks it failed, burns the supply, and every committer claims a full refund."],
+  ["How can I check any of this myself?", "The Verify page in the app lists every rule with the contract lines that enforce it and the tests that prove it, and reads the deployed contracts from the chain in your browser. The same evidence is published as /par.json with every build."],
   ["Is Par audited?", "Not yet. The contracts are tested, fuzzed and checked on a fork of Elysium mainnet, and an external audit comes before mainnet."],
 ];
 
@@ -222,14 +227,23 @@ function Footer() {
   return (
     <footer className="pb-safe relative">
       <div className="grid gap-10 px-5 py-12 sm:px-10 md:grid-cols-12">
-        <div className="md:col-span-6">
+        <div className="md:col-span-5">
           <span className="inline-flex items-center gap-2.5"><ParMark size={26} /><span className="text-[16px] font-semibold tracking-[-0.02em]">Par</span></span>
           <p className="mt-3 max-w-[340px] text-[14px] leading-relaxed text-muted-2">Fair launches on Elysium. One clearing price, a fee ramp at open, locked liquidity, and the dev's wallets in view.</p>
         </div>
-        <div className="md:col-span-3">
+        <div className="md:col-span-2">
           <span className="label">Pad</span>
           <ul className="mt-2 text-[14px]">
             {[["/app", "Launches"], ["/app/launch", "Launch a coin"], ["/app/claims", "Claims"], ["/app/guide", "Guide"]].map(([to, l]) => <li key={to}><Link to={to} className="inline-flex h-9 items-center text-muted hover:text-fg">{l}</Link></li>)}
+          </ul>
+        </div>
+        <div className="md:col-span-2">
+          <span className="label">Verify</span>
+          <ul className="mt-2 text-[14px]">
+            <li><Link to="/app/verify" className="inline-flex h-9 items-center text-muted hover:text-fg">Code and chain</Link></li>
+            <li><a href={`${import.meta.env.BASE_URL}par.json`} className="inline-flex h-9 items-center text-muted hover:text-fg">par.json</a></li>
+            {SOURCE_URL && <li><a href={SOURCE_URL} target="_blank" rel="noreferrer" className="inline-flex h-9 items-center gap-1 text-muted hover:text-fg">Source <ArrowUpRight className="size-3.5" /></a></li>}
+            {X_URL && <li><a href={X_URL} target="_blank" rel="me noreferrer" className="inline-flex h-9 items-center gap-1 text-muted hover:text-fg">X <ArrowUpRight className="size-3.5" /></a></li>}
           </ul>
         </div>
         <div className="md:col-span-3">

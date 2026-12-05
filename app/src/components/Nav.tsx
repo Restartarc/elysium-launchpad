@@ -1,4 +1,4 @@
-import { BookOpen, Plus, Rocket, Search, Ticket, Wallet } from "lucide-react";
+import { BookOpen, Plus, Rocket, Search, ShieldCheck, Ticket, Wallet } from "lucide-react";
 import { useLayoutEffect, useRef, useState } from "react";
 import { NavLink, useLocation } from "react-router-dom";
 import { ParMark } from "../brand";
@@ -13,6 +13,7 @@ export const NAV = [
   { to: "/app", label: "Launches", tip: "All launches", icon: Rocket },
   { to: "/app/claims", label: "Claims", tip: "Your commitments and claims", icon: Ticket },
   { to: "/app/guide", label: "Guide", tip: "How Par works", icon: BookOpen },
+  { to: "/app/verify", label: "Verify", tip: "Check the code and the chain", icon: ShieldCheck },
 ] as const;
 
 const isActive = (to: string, path: string) => (to === "/app" ? path === "/app" || path.startsWith("/app/t/") : path.startsWith(to));
@@ -87,7 +88,7 @@ export function MobileTabs() {
   const { pathname } = useLocation();
   return (
     <nav className="pb-safe fixed inset-x-0 bottom-0 z-40 border-t border-line bg-bg/85 backdrop-blur-md md:hidden" aria-label="Main">
-      <div className="grid grid-cols-4">
+      <div className="grid grid-cols-5">
         {NAV.map((n) => {
           const on = isActive(n.to, pathname);
           return (

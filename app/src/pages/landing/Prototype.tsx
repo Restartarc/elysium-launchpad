@@ -1,3 +1,4 @@
+import { CHAIN, SAMPLE_MODE } from "../../chain/config";
 import { ArrowRight } from "lucide-react";
 import { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
@@ -32,7 +33,7 @@ export function Prototype() {
         <div className="relative border border-line bg-bg/85 backdrop-blur-sm">
           <div className="flex items-center justify-between border-b border-line px-4 py-3 sm:px-5">
             <span className="inline-flex items-center gap-2"><ParMark size={18} /><span className="label !text-muted">Launches board</span></span>
-            <span className="label"><span className="max-sm:hidden">Live prototype · </span>sample data</span>
+            <span className="label">{SAMPLE_MODE ? <><span className="max-sm:hidden">Live prototype · </span>sample data</> : <><span className="max-sm:hidden">Live · </span>from {CHAIN.name}</>}</span>
           </div>
           <div className="flex items-end justify-between gap-4 border-b border-line px-4 pt-3 sm:px-5">
             <Tabs tabs={TABS} value={sort} onChange={setSort} label="Sort the prototype board" />

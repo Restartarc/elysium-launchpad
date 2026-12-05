@@ -44,3 +44,11 @@ export const SAMPLE_MODE = !FACTORY;
 export const HAS_EXPLORER = !!CHAIN.blockExplorers?.default.url;
 export const explorerAddress = (a: string) => `${CHAIN.blockExplorers?.default.url ?? ""}/address/${a}`;
 export const explorerTx = (h: string) => `${CHAIN.blockExplorers?.default.url ?? ""}/tx/${h}`;
+
+/** Public source repository (e.g. https://github.com/org/repo). When set, every claim on /app/verify links to
+ *  the exact lines at the commit this build came from. */
+export const SOURCE_URL: string = (env.VITE_SOURCE_URL || "").replace(/\/$/, "");
+/** Official X account, linked from the site footer with rel="me". */
+export const X_URL: string = env.VITE_X_URL || "";
+export const EXPLORER_URL: string = CHAIN.blockExplorers?.default.url ?? "";
+export const UNISWAP_POOL_MANAGER = "0xE2e105d3F7209A9DA11f83cCf3E7398a753823F1";

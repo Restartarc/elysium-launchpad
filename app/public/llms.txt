@@ -1,0 +1,17 @@
+# Par
+
+> Fair token launches on Elysium (chain 99901), quoted in native HYPE. Every sale clears at one price,
+> the Uniswap v4 pool opens behind a falling swap fee, liquidity is locked by the launch contract,
+> and the dev's allocation vests in public.
+
+## Check the claims
+
+- [Verify](/app/verify): every rule with the contract lines that enforce it, the tests that prove it,
+  and live reads of the deployed contracts from the chain.
+- [par.json](/par.json): the same evidence, the deployment addresses and the source commit, as JSON.
+- [Guide](/app/guide): how a sale works, step by step.
+
+## Status
+
+The status (deployed or not, audited or not) is stated on /app/verify and in /par.json, generated at
+build time. Launches shown while the factory isn't deployed are sample data and are labelled as such.

@@ -1,5 +1,5 @@
 import { TokenImage } from "../components/TokenImage";
-import { ArrowLeft, Check, ChefHat, Copy, Crown, ExternalLink, Globe, Hourglass, Lock, Percent, ShieldCheck, TriangleAlert } from "lucide-react";
+import { ArrowLeft, ArrowUpRight, Check, ChefHat, Copy, Crown, ExternalLink, Globe, Hourglass, Lock, Percent, ShieldCheck, TriangleAlert } from "lucide-react";
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { Link, useParams } from "react-router-dom";
 import { formatEther, parseEther, type Address } from "viem";
@@ -352,11 +352,12 @@ export function RampGraph({ l, now }: { l: Launch; now: number }) {
 function Details({ l }: { l: Launch }) {
   const rows: [string, ReactNode][] = [
     ["Launch contract", l.sample ? "—" : <span className="inline-flex items-center gap-1 font-mono">{HAS_EXPLORER ? <a className="hover:underline" href={explorerAddress(l.id)} target="_blank" rel="noreferrer">{short(l.id, 6)}</a> : short(l.id, 6)}<CopyButton value={l.id} label="launch address" /></span>],
-    ["Token", <span className="inline-flex items-center gap-1 font-mono">{short(l.token, 6)}<CopyButton value={l.token} label="token address" /></span>],
+    ["Token", <span className="inline-flex items-center gap-1 font-mono">{HAS_EXPLORER && !l.sample ? <a className="hover:underline" href={explorerAddress(l.token)} target="_blank" rel="noreferrer">{short(l.token, 6)}</a> : short(l.token, 6)}<CopyButton value={l.token} label="token address" /></span>],
     ["Sale window", `${new Date(l.saleStart).toLocaleString()} → ${new Date(l.saleEnd).toLocaleTimeString()}`],
     ["Minimum raise", hype(l.minRaise)],
     ["Cap", l.maxRaise ? `${hype(l.maxRaise)} (pro rata above it)` : "Uncapped"],
     ["Supply split", `${pct(l.fairness.saleShareBps / 100, 0)} sale · ${pct(l.fairness.lpShareBps / 100, 0)} liquidity · ${pct(l.fairness.devShareBps / 100, 0)} dev`],
+    ["Rules", <Link to="/app/verify" className="inline-flex items-center gap-1 hover:underline">Same contracts for every launch<ArrowUpRight className="size-3.5" /></Link>],
   ];
   return (
     <section className="rise" aria-label="Details" style={{ "--i": 4 } as React.CSSProperties}>
