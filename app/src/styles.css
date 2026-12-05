@@ -92,7 +92,7 @@ input:not([type="range"]):not([type="checkbox"]):focus-visible, textarea:focus-v
 .pb-safe { padding-bottom: max(env(safe-area-inset-bottom), 0px); }
 .pt-safe { padding-top: max(env(safe-area-inset-top), 0px); }
 
-/* How it works: hairline art reveals top to bottom once its column is on screen */
-.how-col svg { clip-path: inset(0 0 100% 0); transition: clip-path 1.6s var(--ease-out-quart); }
-.how-col[data-drawn] svg { clip-path: inset(0 0 -10% 0); }
+/* How it works: hairline art reveals left to right once its column is on screen */
+.how-col svg { clip-path: inset(-10% 100% -10% -10%); transition: clip-path 2s var(--ease-out-quart); }
+.how-col[data-drawn] svg { clip-path: inset(-10% -10% -10% -10%); }
 @media (prefers-reduced-motion: reduce) { .how-col svg { clip-path: none; transition: none; } }
