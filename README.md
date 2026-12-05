@@ -1,25 +1,42 @@
-# elysium-launchpad
+# Par: fair launches on Elysium
 
-These are the on-chain contracts for a fair-launch pad on Elysium. They implement the mechanism the design review ranked first:
+Par is a token launchpad on Elysium, quoted in native HYPE. This repository holds all of it: the contracts, the web app, the indexer behind the fairness flags, and the audit package.
 
 - **One clearing price for the whole sale**, so being first in the window gains nothing
 - **A fee ramp** at pool open, so the snipe doesn't just move to the first block after the sale
-- **Locked liquidity**
+- **Locked liquidity** in a Uniswap v4 pool, at least half the raise
 - **A public tax table** fixed at launch
-- **A vested, public dev allocation**
+- **A vested, public dev allocation**, at most 20% of supply
 
 The bids are public, not sealed. A single clearing price takes away the reason to snipe, so sealing isn't needed for that. See "Why not sealed" below.
 
-> **Status: compiles, all 18 tests pass, Slither triaged, not audited.** Tested with Foundry 1.10.1 against v4-periphery `c6e4754` (October 2026). That's 17 unit and fuzz tests (1,000 fuzz runs) and 4 invariants over 15,360 random calls. Runtime sizes: factory 20.5 KB, launch 10.7 KB, hook 3.7 KB, all under the 24 KB limit.
+## Check it yourself
+
+- **`/app/verify` on the site** lists every claim with the contract lines that enforce it and the tests that prove it, then reads the deployed contracts from the chain in your browser. Its evidence is generated from this repository at build time (`app/proof.config.ts`), so the line numbers always match the commit the site was built from.
+- **`/par.json`** publishes the same evidence, the deployment and the source commit as JSON.
+- **`docs/audit/`** is the audit package: architecture, threat model, invariants and findings.
+
+## Status
+
+> **Not deployed. Not audited.** The mainnet deploy waits for an external audit. The audit package is ready in `docs/audit/`.
 >
-> **Slither 0.11.4** reported 38 results.
-> - **Two fixed:**
->   - HYPE pushes now carry a 50k gas cap. Before, a gas-burning tax recipient made `collectFees()` use about 29M gas, nearly a whole block. A regression test now fails without the cap.
->   - The hook's constructor rejects a zero owner.
-> - **Mainnet fork test** (`test/ForkMainnet.t.sol`, around block 16.31M). The full lifecycle runs against **Uniswap's real v4 PoolManager on Elysium mainnet**, on a local fork. Checked: sale, finalize, the pool opening at the clearing price, the dynamic-fee ramp being honoured, claims, a sell, and fee collection. A stranger can't create a pool with our hook. The CREATE2 deployer exists on mainnet. Nothing is sent on-chain. Run it with `FORK_TESTS=true forge test --mc ForkMainnetTest`. It's skipped by default.
-> - **Elysium testnet** has no Uniswap v4 deployment. `script/DeployTestnet.s.sol` deploys its own PoolManager there, and a dry run against live testnet state succeeds (about 16.4M gas, ~0.0033 HYPE). It hasn't been broadcast yet: it waits until a public bounty launch is needed.
-> - **Echidna 2.4.0 and Medusa 1.5.1:** all 5 settlement properties hold, over 100,080 and 218,544 calls. Medusa's coverage report is written to `medusa-corpus/coverage/`.
-> - **The rest are by design.** Transfers of our own token revert on failure. `finalize` is `nonReentrant` and `openPool` can only be called by the contract itself. The sale window and ramp are meant to depend on timestamps. The tax table has at most 4 recipients.
+> **32 tests pass:** 25 unit and fuzz tests (each fuzz test runs 1,000 times), 4 invariants over 15,360 random calls, and 3 tests on a fork of Elysium mainnet. `forge test` reports 29 because it groups the invariants. Tested with Foundry 1.10.1 against v4-periphery `c6e4754` and v4-core `59d3ecf`. Runtime sizes: factory 20.9 KB, launch 10.7 KB, hook 3.7 KB, all under the 24 KB limit.
+>
+> - **Audit finding F-01 (High), fixed.** A supply split with a small pool reserve could send most of the raise to the creator instead of the pool. The factory now rejects such splits. See `docs/audit/findings.md`.
+> - **Slither 0.11.4:** 38 results, all triaged in `docs/audit/findings.md`. Two led to fixes: HYPE pushes carry a 50k gas cap, so a gas-burning tax recipient can't block `collectFees()`, and the hook's constructor rejects a zero owner.
+> - **Mainnet fork test** (`test/ForkMainnet.t.sol`). The full lifecycle runs against **Uniswap's real v4 PoolManager on Elysium mainnet**, on a local fork: sale, finalize, the pool opening at the clearing price, the dynamic-fee ramp, claims, a sell, and fee collection. A stranger can't create a pool with our hook. Nothing is sent on-chain. Run it with `FORK_TESTS=true forge test --mc ForkMainnetTest`; it's skipped by default.
+> - **Echidna 2.4.0 and Medusa 1.5.1:** all 5 settlement properties hold, over 100,080 and 200,000 calls.
+
+## Repository
+
+| Folder | What it is |
+|---|---|
+| `src/` | The contracts (below) |
+| `test/` | Unit, fuzz, invariant, fork and audit-probe tests; the Echidna/Medusa harness |
+| `script/` | Deploy scripts, including `deploy-mainnet.sh` with its preflight checks |
+| `app/` | The web app: landing page, launches board, token pages, create form, claims, Verify page |
+| `indexer/` | Reads launches from the chain and computes the off-chain fairness flags (dev-linked wallets, holder clusters) |
+| `docs/` | The audit package, the mainnet deploy runbook and the hosting guide |
 
 ## Contracts
 
@@ -75,6 +92,8 @@ This installs Foundry if it's missing (via the official installer, `curl -L http
 |---|---|
 | `test/FairLaunch.t.sol` | Uniform price, the pool opening at the clearing price, claims locked during the ramp, oversubscription refunds, failed-sale refunds, the fee ramp's values, a buy at open costing about 30% more than after the ramp, the guards on pool creation and outside liquidity, tax-table payouts, dev vesting, the fairness card, the factory limits, and a fuzz test that settlement is solvent and uniform |
 | `test/Invariant.t.sol` | Random sequences of commit, time passing, finalize, claim, buy, sell, collect and releaseDev. Checks after each step: the contract can always cover the HYPE and tokens it owes, supply stays fixed, liquidity stays locked, and the accepted raise stays within limits |
+| `test/AuditProbes.t.sol` | Questions raised while preparing the audit: finalize can't be gas-griefed into failure, and the F-01 regressions plus a fuzz test that the pool always gets its promised share of the raise |
+| `test/ForkMainnet.t.sol` | The full lifecycle against Uniswap's v4 PoolManager on a fork of Elysium mainnet (needs `FORK_TESTS=true`) |
 | `test/echidna/SaleMathHarness.sol` | The same settlement properties without Foundry, for Echidna or Medusa |
 
 ```bash
@@ -101,12 +120,13 @@ slither .
 ## Deploy
 
 ```bash
-forge script script/Deploy.s.sol --rpc-url elysium --broadcast --account <keystore>
+script/deploy-mainnet.sh check <deployer address>   # simulate only
+script/deploy-mainnet.sh deploy <keystore>          # asks you to type "deploy mainnet"
 ```
 
-This mines a CREATE2 salt so the hook's address carries the right permission bits, deploys the hook and the factory, and links them. It targets Elysium's v4 PoolManager by default (`0xE2e1…23F1`, from Uniswap's deployments page); `POOL_MANAGER` overrides it.
+This mines a CREATE2 salt so the hook's address carries the right permission bits, deploys the hook and the factory, links them, and checks the wiring afterwards. It targets Elysium's v4 PoolManager (`0xE2e1…23F1`, from Uniswap's deployments page). The full runbook, including source verification and the canary launches, is in `docs/mainnet-deploy.md`.
 
-**Do a dry run with `--fork-url` first. Don't deploy to mainnet before an audit.**
+**Don't deploy to mainnet before the audit.**
 
 ## Local demo (contracts + fairness card)
 
@@ -155,12 +175,13 @@ A uniform clearing price removes the sniping incentive without any of that. Wall
 
 ## Known limits and open items
 
-- **Not audited.**
+- **Not audited, not deployed.**
 - **Recipients that need more than 50k gas** to receive HYPE (unusual) get it as a pending balance and must call `withdrawPending()`. Tax recipients and the treasury should be EOAs or simple contracts.
-- **Contract size:** the factory embeds the launch's creation code, which embeds the token's. It's 20.5 KB today, so there's about 3.5 KB of headroom before token deployment has to move into its own deployer.
+- **Contract size:** the factory embeds the launch's creation code, which embeds the token's. It's 20.9 KB today, so there's about 3.1 KB of headroom before token deployment has to move into its own deployer.
+- **`rampDuration = 0` is allowed** (finding I-01). The app only offers 1 to 60 minutes.
 - **Buyers during the ramp can still create other pools.** They hold tokens and pay the ramp fee. Only sale claimers are locked out until the ramp ends.
 - **Fees go only to the launch's own position.** After the ramp, outside LPs earn their share of fees, and that share doesn't go to the tax table.
 - **`isTeam` is only enforced for the creator's own address and treasury.** The creator could route tax to another wallet they control. The UI should flag every recipient that isn't the burn address or a known contract.
-- **Dev-wallet sell flags and funding clustering are off-chain.** They come from the `elysium-launch-metrics` indexer, not from these contracts.
+- **Dev-wallet sell flags and funding clustering are off-chain.** They come from the indexer in `indexer/`, which reads the same public chain data, not from these contracts.
 - **Elysium assumptions:** the CREATE2 deployer exists there (the script checks), and Cancun opcodes are available (they are wherever v4 runs).
-- **Not built yet:** the shielded-holding integration, the HyperCore graduation path, and the frontend.
+- **Not built yet:** the shielded-holding integration and the HyperCore graduation path.

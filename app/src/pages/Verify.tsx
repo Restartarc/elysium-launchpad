@@ -116,7 +116,7 @@ export default function Verify() {
       <Frame as="section" className="rise mt-12 grid bg-bg/50 sm:grid-cols-2 lg:grid-cols-4" aria-label="Status">
         <Fact k="Status" v={deployed ? "Deployed" : "Not deployed yet"} sub={deployed ? `On ${CHAIN.name}` : "Contracts are written and tested; mainnet deploy comes after the audit."} tone={deployed ? "ok" : "warn"} />
         <Fact k="Audit" v="Not audited yet" sub="Audit package prepared: architecture, threat model, invariants, findings." tone="warn" border />
-        <Fact k="Tests" v={`${P.testCount} tests`} sub="Unit, fuzz, invariant, mainnet-fork, plus Echidna and Medusa." border />
+        <Fact k="Tests" v={`${P.testCount} tests`} sub={`${P.tests.unitAndFuzz} unit and fuzz, ${P.tests.invariant} invariants, ${P.tests.fork} on a mainnet fork. Plus Echidna and Medusa.`} border />
         <Fact k="Build" v={<span className="font-mono text-[17px]">{P.commit.slice(0, 7)}</span>} sub={`${P.compiler}. Uniswap v4-core ${P.deps["v4-core"]}, periphery ${P.deps["v4-periphery"]}.`} border />
       </Frame>
 

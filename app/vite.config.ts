@@ -6,7 +6,7 @@ import { buildProof, sourceStatus, type SourceStatus } from "./proof.config.ts";
 
 /** Publishes the evidence map, plus the deployment it describes, as /par.json for anyone (or any agent)
  *  to read without running the app. */
-function parManifest(proof: ReturnType<typeof buildProof>, source: SourceStatus | null, env: Record<string, string>): Plugin {
+function parManifest(proof: ReturnType<typeof buildProof>, source: SourceStatus | null, env: Record<string, string>, sourceUrl: string): Plugin {
   return {
     name: "par-manifest",
     generateBundle() {
@@ -17,7 +17,7 @@ function parManifest(proof: ReturnType<typeof buildProof>, source: SourceStatus 
         factory: env.VITE_FACTORY || null,
         fromBlock: env.VITE_FROM_BLOCK ? Number(env.VITE_FROM_BLOCK) : null,
         deployed: !!env.VITE_FACTORY,
-        source: env.VITE_SOURCE_URL || null,
+        source: sourceUrl || null,
         sourceCommit: proof.commit,
         explorerVerification: source,
         verifyPage: "/app/verify",
@@ -31,9 +31,11 @@ function parManifest(proof: ReturnType<typeof buildProof>, source: SourceStatus 
 export default defineConfig(async ({ mode, command }) => {
   const env = loadEnv(mode, process.cwd(), "VITE_");
   const proof = buildProof();
+  // The public repository. Set VITE_SOURCE_URL to override it, or to an empty value to hide source links.
+  const sourceUrl = env.VITE_SOURCE_URL ?? "https://github.com/Restartarc/elysium-launchpad";
   const source = command === "build" ? await sourceStatus(env) : null;
   return {
-  define: { __PROOF__: JSON.stringify(proof), __SOURCE__: JSON.stringify(source) },
+  define: { __PROOF__: JSON.stringify(proof), __SOURCE__: JSON.stringify(source), "import.meta.env.VITE_SOURCE_URL": JSON.stringify(sourceUrl) },
   build: {
     rolldownOptions: {
       output: {
@@ -47,7 +49,7 @@ export default defineConfig(async ({ mode, command }) => {
     },
   },
   plugins: [
-    parManifest(proof, source, env),
+    parManifest(proof, source, env, sourceUrl),
     react(),
     tailwindcss(),
     VitePWA({

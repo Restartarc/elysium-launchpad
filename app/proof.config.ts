@@ -11,7 +11,7 @@ const ROOT = resolve(import.meta.dirname, "..");
 type Ref = { file: string; from: number; to: number; label: string };
 type Test = { file: string; name: string; line: number };
 export type Claim = { id: string; claim: string; how: string; refs: Ref[]; tests: Test[]; read?: string };
-export type Proof = { commit: string; builtAt: string; compiler: string; deps: Record<string, string>; claims: Claim[]; testCount: number };
+export type Proof = { commit: string; builtAt: string; compiler: string; deps: Record<string, string>; claims: Claim[]; testCount: number; tests: { unitAndFuzz: number; invariant: number; fork: number } };
 
 const src = (file: string) => {
   const p = resolve(ROOT, file);
@@ -142,7 +142,13 @@ export function buildProof(): Proof {
     refs: c.refs.map(([f, re, label, whole]) => locate(f, re, label, whole ?? true)).filter((r): r is Ref => !!r),
     tests: c.tests.map(([f, n]) => test(f, n)).filter((t): t is Test => !!t),
   }));
-  const testCount = [UNIT, INV, FORK, PROBE].reduce((n, f) => n + src(f).filter((l) => /function (test|invariant)\w*\(/.test(l)).length, 0);
+  const count = (f: string, re: RegExp) => src(f).filter((l) => re.test(l)).length;
+  const tests = {
+    unitAndFuzz: count(UNIT, /function test\w*\(/) + count(PROBE, /function test\w*\(/),
+    invariant: count(INV, /function invariant\w*\(/),
+    fork: count(FORK, /function test\w*\(/),
+  };
+  const testCount = tests.unitAndFuzz + tests.invariant + tests.fork;
   const sub = (p: string) => git(`-C ${p} rev-parse --short HEAD`);
   return {
     commit: git("rev-parse HEAD"),
@@ -151,6 +157,7 @@ export function buildProof(): Proof {
     deps: { "v4-core": sub("lib/v4-periphery/lib/v4-core"), "v4-periphery": sub("lib/v4-periphery") },
     claims,
     testCount,
+    tests,
   };
 }
 
