@@ -18,7 +18,15 @@ The bids are public, not sealed. A single clearing price takes away the reason t
 
 ## Status
 
-> **Not deployed. Not audited.** The mainnet deploy waits for an external audit. The audit package is ready in `docs/audit/`.
+> **Live on Elysium mainnet. Not audited yet.** Deployed on 2026-12-06 from commit `6f771e8`, with source verified on the explorer. No external audit has been done; the audit package is ready in `docs/audit/`. Use small amounts until a report is published here.
+>
+> | Contract | Address |
+> |---|---|
+> | `LaunchFactory` | [`0x758f4C1551301873130b42F13f6b1E4cA8cCd56C`](https://elysium.kinetiq.xyz/address/0x758f4C1551301873130b42F13f6b1E4cA8cCd56C) |
+> | `FeeRampHook` | [`0xa58B1240bf0926CaA0Afc8ee9D621ad00AA66880`](https://elysium.kinetiq.xyz/address/0xa58B1240bf0926CaA0Afc8ee9D621ad00AA66880) |
+> | Uniswap v4 `PoolManager` (Uniswap's) | [`0xE2e105d3F7209A9DA11f83cCf3E7398a753823F1`](https://elysium.kinetiq.xyz/address/0xE2e105d3F7209A9DA11f83cCf3E7398a753823F1) |
+>
+> Chain 99901, from block 18,386,025. The same addresses and block are in [`deployments/99901.json`](deployments/99901.json). The hook's one-time `setFactory` has been called, so no address can change either contract.
 >
 > **34 tests pass:** 27 unit and fuzz tests (each fuzz test runs 1,000 times), 4 invariants over 15,360 random calls, and 3 tests on a fork of Elysium mainnet. `forge test` reports 31 because it groups the invariants. Tested with Foundry 1.10.1 against v4-periphery `c6e4754` and v4-core `59d3ecf`. Runtime sizes: factory 20.9 KB, launch 10.7 KB, hook 3.7 KB, all under the 24 KB limit.
 >
@@ -127,7 +135,7 @@ script/deploy-mainnet.sh deploy <keystore>          # asks you to type "deploy m
 
 This mines a CREATE2 salt so the hook's address carries the right permission bits, deploys the hook and the factory, links them, and checks the wiring afterwards. It targets Elysium's v4 PoolManager (`0xE2e1…23F1`, from Uniswap's deployments page). The full runbook, including source verification and the canary launches, is in `docs/mainnet-deploy.md`.
 
-**Don't deploy to mainnet before the audit.**
+Par is already deployed; see Status. `deploy` refuses to run while `deployments/99901.json` exists, so a second factory can't be deployed by accident.
 
 ## Local demo (contracts + fairness card)
 
@@ -176,7 +184,7 @@ A uniform clearing price removes the sniping incentive without any of that. Wall
 
 ## Known limits and open items
 
-- **Not audited, not deployed.**
+- **Deployed, not audited.** See Status for the addresses.
 - **Recipients that need more than 50k gas** to receive HYPE (unusual) get it as a pending balance and must call `withdrawPending()`. Tax recipients and the treasury should be EOAs or simple contracts.
 - **Contract size:** the factory embeds the launch's creation code, which embeds the token's. It's 20.9 KB today, so there's about 3.1 KB of headroom before token deployment has to move into its own deployer.
 - **Buyers during the ramp can still create other pools.** They hold tokens and pay the ramp fee. Only sale claimers are locked out until the ramp ends.
