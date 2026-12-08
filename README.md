@@ -28,7 +28,7 @@ The bids are public, not sealed. A single clearing price takes away the reason t
 >
 > Chain 99901, from block 18,386,025. The same addresses and block are in [`deployments/99901.json`](deployments/99901.json). The hook's one-time `setFactory` has been called, so no address can change either contract.
 >
-> **34 tests pass:** 27 unit and fuzz tests (each fuzz test runs 1,000 times), 4 invariants over 15,360 random calls, and 3 tests on a fork of Elysium mainnet. `forge test` reports 31 because it groups the invariants. Tested with Foundry 1.10.1 against v4-periphery `c6e4754` and v4-core `59d3ecf`. Runtime sizes: factory 20.9 KB, launch 10.7 KB, hook 3.7 KB, all under the 24 KB limit.
+> **37 tests pass:** 27 unit and fuzz tests (each fuzz test runs 1,000 times), 4 invariants over 15,360 random calls, and 6 tests on a fork of Elysium mainnet. `forge test` reports 34 because it groups the invariants. The fork tests also run against the live deployment: `FORK_TESTS=true PAR_FACTORY=0x758f4C1551301873130b42F13f6b1E4cA8cCd56C forge test --mc ForkMainnetTest` creates launches on the real factory and buys and sells through Uniswap's Universal Router, the route the site uses. Tested with Foundry 1.10.1 against v4-periphery `c6e4754` and v4-core `59d3ecf`. Runtime sizes: factory 20.9 KB, launch 10.7 KB, hook 3.7 KB, all under the 24 KB limit.
 >
 > - **Audit finding F-01 (High), fixed.** A supply split with a small pool reserve could send most of the raise to the creator instead of the pool. The factory now rejects such splits. See `docs/audit/findings.md`.
 > - **Audit item I-01, fixed.** The factory now requires a fee ramp of at least 60 seconds, so claims and outside liquidity can never open in the pool's first block.
