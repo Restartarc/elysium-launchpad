@@ -182,7 +182,7 @@ const FAQ: [string, string][] = [
   ["Who holds the money during the sale?", "The launch contract itself. Finalize pairs part of the raise into the pool and pays the rest to the creator's treasury; refunds and tokens are claimed straight from the contract."],
   ["What happens if the sale doesn't reach its minimum?", "Finalize marks it failed, burns the supply, and every committer claims a full refund."],
   ["How can I check any of this myself?", "The Verify page in the app lists every rule with the contract lines that enforce it and the tests that prove it, and reads the deployed contracts from the chain in your browser. The same evidence is published as /par.json with every build."],
-  ["Is Par audited?", "Not yet. The contracts are tested, fuzzed and checked on a fork of Elysium mainnet, and an external audit comes before mainnet."],
+  ["Is Par audited?", "Internally audited. The contracts are tested, fuzzed and checked against the live deployment on a fork of Elysium mainnet, and both findings (one high, one informational) are fixed and published in the repository. No external audit has been done yet, so start with small amounts."],
 ];
 
 function Faq() {

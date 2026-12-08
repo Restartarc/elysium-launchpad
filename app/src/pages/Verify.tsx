@@ -92,6 +92,8 @@ function useChainChecks() {
   return { rows, block };
 }
 
+const findingsUrl = SOURCE_URL ? `${SOURCE_URL}/blob/${P.commit}/docs/audit/findings.md` : "";
+
 export default function Verify() {
   useEffect(() => { document.title = "Verify Par"; }, []);
   const { hash } = useLocation();
@@ -115,7 +117,7 @@ export default function Verify() {
       {/* status */}
       <Frame as="section" className="rise mt-12 grid bg-bg/50 sm:grid-cols-2 lg:grid-cols-4" aria-label="Status">
         <Fact k="Status" v={deployed ? "Deployed" : "Not deployed yet"} sub={deployed ? `On ${CHAIN.name}` : "Contracts are written and tested; mainnet deploy comes after the audit."} tone={deployed ? "ok" : "warn"} />
-        <Fact k="Audit" v="Not audited yet" sub="Audit package prepared: architecture, threat model, invariants, findings." tone="warn" border />
+        <Fact k="Audit" v="Internally audited" sub={<>2 findings, both fixed (F-01 high, I-01 informational). No external audit yet.{findingsUrl && <> <a href={findingsUrl} target="_blank" rel="noreferrer" className="text-fg underline-offset-4 hover:underline">Read the findings</a></>}</>} border />
         <Fact k="Tests" v={`${P.testCount} tests`} sub={`${P.tests.unitAndFuzz} unit and fuzz, ${P.tests.invariant} invariants, ${P.tests.fork} on a mainnet fork. Plus Echidna and Medusa.`} border />
         <Fact k="Build" v={<span className="font-mono text-[17px]">{P.commit.slice(0, 7)}</span>} sub={`${P.compiler}. Uniswap v4-core ${P.deps["v4-core"]}, periphery ${P.deps["v4-periphery"]}.`} border />
       </Frame>
@@ -181,7 +183,7 @@ export default function Verify() {
   );
 }
 
-function Fact({ k, v, sub, tone, border }: { k: string; v: ReactNode; sub: string; tone?: "ok" | "warn"; border?: boolean }) {
+function Fact({ k, v, sub, tone, border }: { k: string; v: ReactNode; sub: ReactNode; tone?: "ok" | "warn"; border?: boolean }) {
   return (
     <div className={`p-5 ${border ? "border-t border-line sm:[&:nth-child(2)]:border-l sm:[&:nth-child(2)]:border-t-0 lg:border-l lg:border-t-0" : ""} ${border ? "sm:[&:nth-child(4)]:border-l" : ""}`}>
       <div className="label">{k}</div>

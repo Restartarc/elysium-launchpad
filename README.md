@@ -18,7 +18,7 @@ The bids are public, not sealed. A single clearing price takes away the reason t
 
 ## Status
 
-> **Live on Elysium mainnet. Not audited yet.** Deployed on 2026-12-06 from commit `6f771e8`, with source verified on the explorer. No external audit has been done; the audit package is ready in `docs/audit/`. Use small amounts until a report is published here.
+> **Live on Elysium mainnet. Internally audited.** Deployed on 2026-12-06 from commit `6f771e8`, with source verified on the explorer. The internal audit's findings are in [`docs/audit/findings.md`](docs/audit/findings.md): F-01 (high) and I-01 (informational), both fixed before the deploy. No external audit has been done yet; the package for one is ready in `docs/audit/`. Use small amounts until an external report is published here.
 >
 > | Contract | Address |
 > |---|---|
@@ -184,7 +184,7 @@ A uniform clearing price removes the sniping incentive without any of that. Wall
 
 ## Known limits and open items
 
-- **Deployed, not audited.** See Status for the addresses.
+- **Internally audited, not externally audited.** See Status.
 - **Recipients that need more than 50k gas** to receive HYPE (unusual) get it as a pending balance and must call `withdrawPending()`. Tax recipients and the treasury should be EOAs or simple contracts.
 - **Contract size:** the factory embeds the launch's creation code, which embeds the token's. It's 20.9 KB today, so there's about 3.1 KB of headroom before token deployment has to move into its own deployer.
 - **Buyers during the ramp can still create other pools.** They hold tokens and pay the ramp fee. Only sale claimers are locked out until the ramp ends.
