@@ -1,0 +1,12 @@
+// Cloudflare Workers static hosting for the built site (free *.workers.dev address).
+// Build with `npm run build`, then deploy with `npx wrangler@4 deploy`.
+{
+  "name": "par-launchpad",
+  "compatibility_date": "2026-11-01",
+  "preview_urls": false,
+  "assets": {
+    "directory": "./dist",
+    // any path that isn't a file (like /app/t/0x…) serves index.html, the way _redirects does on Pages
+    "not_found_handling": "single-page-application"
+  }
+}
